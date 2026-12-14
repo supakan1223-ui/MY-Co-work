@@ -6,6 +6,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import puppeteer from 'puppeteer'
@@ -163,6 +164,22 @@ try {
     if (clean) fs.rmSync(framesDir, { recursive: true, force: true })
     fs.mkdirSync(framesDir, { recursive: true })
     fs.mkdirSync(path.dirname(outMp4), { recursive: true })
+
+    // Invalidate stale cached frames automatically whenever bundle.js or render config changes
+    const bundleHash = crypto
+      .createHash('sha1')
+      .update(fs.readFileSync(path.join(ENGINE_ROOT, 'bundle.js')))
+      .digest('hex')
+      .slice(0, 12)
+    const sig = `${bundleHash}|${storySlug ?? 'hat'}|${fps}|${glScale}|${aa}|${shadow}|${step}`
+    const sigFile = path.join(framesDir, '.render_sig')
+    const prevSig = fs.existsSync(sigFile) ? fs.readFileSync(sigFile, 'utf8').trim() : ''
+    if (prevSig !== sig) {
+      for (const f of fs.readdirSync(framesDir)) {
+        if (/^f\d+\.jpg(\.part)?$/.test(f)) fs.rmSync(path.join(framesDir, f), { force: true })
+      }
+      fs.writeFileSync(sigFile, sig)
+    }
 
     console.log(`REELS RENDER (${profileInfo.profile}/${profileInfo.osType}): ${totalOut}f @ ${fps}fps | glScale=${glScale} aa=${aa} shadow=${shadow}`)
     const tAll = Date.now()
