@@ -14,14 +14,8 @@ export type StudioDirector = {
 };
 
 type V3 = [number, number, number];
-
-function lerp(a: number, b: number, t: number) {
-  return a + (b - a) * t;
-}
-
-function lerp3(a: V3, b: V3, t: number): V3 {
-  return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-}
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerp3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 function camGlide(
   cam: THREE.PerspectiveCamera,
@@ -125,18 +119,45 @@ function makeBoardSign(parent: THREE.Object3D, text: string, bg: string, fg: str
   return m;
 }
 
-function makeBuilding(parent: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, wall: string, roof: string, ry = 0, label?: string) {
+function makeBuilding(
+  parent: THREE.Object3D,
+  x: number,
+  z: number,
+  w: number,
+  h: number,
+  d: number,
+  wall: string,
+  roof: string,
+  ry = 0,
+  opts: { label?: string; awning?: string; winColor?: string; floors?: number } = {}
+) {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
   g.rotation.y = ry;
   box(g, w, h, d, wall, 0, h / 2, 0);
-  box(g, w + 0.5, 0.6, d + 0.5, roof, 0, h + 0.3, 0);
-  box(g, 1.6, 2.5, 0.14, "#4b382a", 0, 1.25, d / 2 + 0.05, 0.03);
-  for (const wx of [-w * 0.28, w * 0.28]) {
-    box(g, 1.3, 1.3, 0.12, "#a9e4ff", wx, h * 0.62, d / 2 + 0.05, 0.03);
+  box(g, w + 0.5, 0.65, d + 0.5, roof, 0, h + 0.32, 0);
+  box(g, 1.8, 0.7, 1.8, "#64748b", -w * 0.2, h + 0.95, 0, 0.03); // AC unit
+  box(g, 1.6, 2.5, 0.14, "#3e2723", 0, 1.25, d / 2 + 0.05, 0.03);
+
+  const winCol = opts.winColor ?? "#bae6fd";
+  const floors = opts.floors ?? Math.max(1, Math.floor((h - 2.5) / 3.4));
+  const winMat = new THREE.MeshBasicMaterial({ color: winCol });
+  for (let fl = 0; fl < floors; fl++) {
+    const wy = 4.2 + fl * 3.2;
+    if (wy > h - 1.2) break;
+    for (const wx of [-w * 0.28, w * 0.28]) {
+      const win = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.4, 0.12), winMat);
+      win.position.set(wx, wy, d / 2 + 0.05);
+      ink(win, 1.3, 1.4, 0.12, 0.025);
+      g.add(win);
+    }
   }
-  if (label) {
-    makeBoardSign(g, label, "#fff8e7", INK, Math.min(w * 0.85, 4.4), 1.1, 0, h * 0.35 + 1.4, d / 2 + 0.14);
+  if (opts.awning) {
+    const aw = box(g, w * 0.88, 0.35, 1.5, opts.awning, 0, 3.0, d / 2 + 0.75, 0.03);
+    aw.rotation.x = 0.22;
+  }
+  if (opts.label) {
+    makeBoardSign(g, opts.label, "#fffbeb", INK, Math.min(w * 0.82, 4.4), 1.05, 0, 4.1, d / 2 + 0.16);
   }
   parent.add(g);
   return g;
@@ -145,24 +166,175 @@ function makeBuilding(parent: THREE.Object3D, x: number, z: number, w: number, h
 function makeTree(parent: THREE.Object3D, x: number, z: number, leaf = "#3fb950") {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  box(g, 0.9, 3.2, 0.9, "#7d5130", 0, 1.6, 0);
-  box(g, 3.2, 2.6, 3.2, leaf, 0, 4.0, 0);
-  box(g, 2.2, 1.5, 2.2, leaf, 0, 5.7, 0);
+  box(g, 0.85, 3.0, 0.85, "#7d5130", 0, 1.5, 0);
+  box(g, 2.9, 2.3, 2.9, leaf, 0, 3.8, 0);
+  box(g, 2.0, 1.4, 2.0, leaf, 0, 5.4, 0);
   parent.add(g);
   return g;
 }
 
-function makeLamp(parent: THREE.Object3D, x: number, z: number, bulb = "#ffe88a") {
+function makeLamp(parent: THREE.Object3D, x: number, z: number, ry = 0, bulb = "#ffe88a") {
   const g = new THREE.Group();
   g.position.set(x, 0, z);
-  box(g, 0.32, 6.2, 0.32, "#2a303c", 0, 3.1, 0);
-  box(g, 1.2, 0.26, 0.26, "#2a303c", 0.5, 6.1, 0);
-  const b = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.65), new THREE.MeshBasicMaterial({ color: bulb }));
-  b.position.set(1.0, 5.85, 0);
-  ink(b, 0.65, 0.5, 0.65, 0.03);
+  g.rotation.y = ry;
+  box(g, 0.28, 6.2, 0.28, "#2a303c", 0, 3.1, 0);
+  box(g, 1.1, 0.24, 0.24, "#2a303c", 0.45, 6.1, 0);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.6), new THREE.MeshBasicMaterial({ color: bulb }));
+  b.position.set(0.95, 5.85, 0);
+  ink(b, 0.6, 0.45, 0.6, 0.03);
   g.add(b);
   parent.add(g);
   return g;
+}
+
+function makeCar(bodyColor: string, roofColor = "#f8fafc", police = false) {
+  const g = new THREE.Group();
+  box(g, 4.2, 1.15, 2.1, bodyColor, 0, 0.95, 0);
+  box(g, 2.3, 0.95, 1.9, roofColor, -0.2, 1.95, 0);
+  const wind = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.65, 1.72), new THREE.MeshBasicMaterial({ color: "#93c5fd" }));
+  wind.position.set(-0.2, 1.95, 0);
+  g.add(wind);
+  for (const [wx, wz] of [[-1.3, 1.05], [1.3, 1.05], [-1.3, -1.05], [1.3, -1.05]]) {
+    box(g, 0.78, 0.78, 0.35, "#111827", wx, 0.42, wz);
+  }
+  const headMat = new THREE.MeshBasicMaterial({ color: "#fef08a" });
+  const h1 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, 0.4), headMat);
+  h1.position.set(2.12, 0.95, 0.65);
+  const h2 = h1.clone();
+  h2.position.z = -0.65;
+  g.add(h1, h2);
+  let barR: THREE.Mesh | undefined;
+  let barB: THREE.Mesh | undefined;
+  if (police) {
+    barR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, 0.7), new THREE.MeshBasicMaterial({ color: "#ef4444" }));
+    barR.position.set(-0.2, 2.55, 0.4);
+    barB = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.3, 0.7), new THREE.MeshBasicMaterial({ color: "#3b82f6" }));
+    barB.position.set(-0.2, 2.55, -0.4);
+    g.add(barR, barB);
+  }
+  return { g, barR, barB };
+}
+
+type StreetTheme = {
+  ground: string;
+  road: string;
+  sidewalk: string;
+  line: string;
+  walls: string[];
+  roofs: string[];
+  awnings: string[];
+  winColor: string;
+  lampBulb: string;
+  treeLeaf: string;
+  labelsL: string[];
+  labelsR: string[];
+  carColor: string;
+  clouds?: boolean;
+  skyline?: boolean;
+  walkers?: boolean;
+};
+
+function buildLivingStreet(parent: THREE.Object3D, th: StreetTheme) {
+  const street = new THREE.Group();
+  parent.add(street);
+
+  // Ground, road, raised sidewalks, curbs & zebra crosswalk
+  box(street, 110, 0.4, 110, th.ground, 0, -0.2, -16, false);
+  box(street, 8.6, 0.44, 100, th.road, 0, -0.18, -16, false);
+  box(street, 88, 0.45, 6.0, th.road, 0, -0.17, -14, false); // cross-street at z=-14 for live car traffic
+  box(street, 6.5, 0.56, 100, th.sidewalk, -7.5, -0.12, -16, false);
+  box(street, 6.5, 0.56, 100, th.sidewalk, 7.5, -0.12, -16, false);
+
+  for (let z = 6; z >= -46; z -= 5) {
+    box(street, 0.35, 0.46, 2.2, th.line, 0, -0.16, z, false);
+  }
+  for (let x = -3.4; x <= 3.4; x += 1.15) {
+    box(street, 0.65, 0.47, 2.4, "#f8fafc", x, -0.16, -4.5, false);
+  }
+
+  // Dense multi-story buildings RIGHT INSIDE the 9:16 frame (facades at x = ±4.5)
+  const zSlots = [3, -6, -21, -31];
+  zSlots.forEach((bz, idx) => {
+    const hL = 10 + ((idx * 3) % 7);
+    const hR = 11 + (((idx + 1) * 4) % 7);
+    makeBuilding(street, -8.3, bz, 7.6, hL, 7.4, th.walls[idx % th.walls.length], th.roofs[idx % th.roofs.length], Math.PI / 2, {
+      label: th.labelsL[idx],
+      awning: th.awnings[idx % th.awnings.length],
+      winColor: th.winColor,
+    });
+    makeBuilding(street, 8.3, bz, 7.6, hR, 7.4, th.walls[(idx + 2) % th.walls.length], th.roofs[(idx + 1) % th.roofs.length], -Math.PI / 2, {
+      label: th.labelsR[idx],
+      awning: th.awnings[(idx + 1) % th.awnings.length],
+      winColor: th.winColor,
+    });
+  });
+
+  // Curb lamps & trees tucked along the avenue
+  for (const lz of [1, -10, -23]) {
+    makeLamp(street, -4.6, lz, 0, th.lampBulb);
+    makeLamp(street, 4.6, lz - 3, Math.PI, th.lampBulb);
+  }
+  for (const [tx, tz] of [[-5.1, -1.5], [5.1, -1.5], [-5.2, -18.5], [5.2, -26.5]]) {
+    makeTree(street, tx, tz, th.treeLeaf);
+  }
+
+  // Distant city skyline at the end of the avenue (z = -40..-46)
+  if (th.skyline !== false) {
+    makeBuilding(street, -6.5, -42, 7, 17, 7, th.walls[1 % th.walls.length], th.roofs[0], 0, { winColor: th.winColor, floors: 4 });
+    makeBuilding(street, 0.5, -45, 8, 22, 7, th.walls[0], th.roofs[1 % th.roofs.length], 0, { winColor: th.winColor, floors: 5 });
+    makeBuilding(street, 7.2, -41, 7, 15, 7, th.walls[2 % th.walls.length], th.roofs[2 % th.roofs.length], 0, { winColor: th.winColor, floors: 3 });
+  }
+
+  // Drifting blocky clouds
+  const clouds: THREE.Group[] = [];
+  if (th.clouds !== false) {
+    for (let i = 0; i < 4; i++) {
+      const cg = new THREE.Group();
+      box(cg, 4.8, 1.3, 2.2, "#ffffff", 0, 0, 0, 0.03);
+      box(cg, 2.8, 1.1, 2.0, "#ffffff", 0.5, 0.9, 0, 0.03);
+      cg.position.set(-14 + i * 9, 20 + (i % 2) * 2.5, -28 - (i % 2) * 8);
+      street.add(cg);
+      clouds.push(cg);
+    }
+  }
+
+  // Cruising car on the cross-street (z = -14)
+  const car = makeCar(th.carColor);
+  car.g.position.set(-18, 0, -14);
+  street.add(car.g);
+
+  // Sidewalk walkers
+  const walkers = th.walkers !== false
+    ? [
+        new Char({ skin: "#f5c9a6", shirt: "#14b8a6", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "short" }, 0),
+        new Char({ skin: "#edc09c", shirt: "#fb7185", pants: "#334155", hair: "#475569", hat: "#fff", hairStyle: "pony" }, 0),
+        new Char({ skin: "#f4cba8", shirt: "#a855f7", pants: "#1e293b", hair: "#1f2937", hat: "#fff", hairStyle: "short" }, 0),
+      ]
+    : [];
+  walkers.forEach((w) => street.add(w.root));
+
+  return {
+    street,
+    tick(gt: number, opts: { carEnabled?: boolean; walkerExpr?: Expr; bow?: number } = {}) {
+      clouds.forEach((c, i) => {
+        c.position.x = ((((gt * (0.9 + i * 0.25) + i * 9) % 36) + 36) % 36) - 18;
+      });
+      car.g.visible = opts.carEnabled !== false;
+      if (car.g.visible) {
+        const cx = ((((gt * 6.5) % 44) + 44) % 44) - 22;
+        car.g.position.set(cx, 0, -14);
+      }
+      walkers.forEach((w, i) => {
+        const sideX = i % 2 === 0 ? -5.0 : 5.0;
+        const dir = i === 1 ? -1 : 1;
+        const wz = -7 - ((((gt * (1.8 + i * 0.3) * dir + i * 7) % 18) + 18) % 18);
+        poseChar(w, sideX, wz, dir > 0 ? Math.PI : 0, opts.walkerExpr ?? "neutral", gt, 20 + i, {
+          walk: gt * 4.5,
+          bow: opts.bow ?? 0,
+        });
+      });
+    },
+  };
 }
 
 type PoseOpts = {
@@ -234,7 +406,7 @@ function setLights(
   sunPos: [number, number, number] = [18, 28, 16]
 ) {
   scene.background = new THREE.Color(skyHex);
-  scene.fog = new THREE.Fog(skyHex, 45, 160);
+  scene.fog = new THREE.Fog(skyHex, 55, 175);
   hemi.color.set(hemiTop);
   hemi.groundColor.set(hemiBot);
   hemi.intensity = hemiInt;
@@ -246,26 +418,33 @@ function setLights(
 function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
   const g = new THREE.Group();
   scene.add(g);
-  box(g, 90, 0.4, 90, "#758296", 0, -0.2, 0, false);
-  box(g, 14, 0.44, 90, "#505a68", 0, -0.18, 0, false);
 
-  makeBuilding(g, -13, -10, 8, 8, 7, "#ffcf70", "#e65c4f", 0.15, "ตลาดเช้า");
-  makeBuilding(g, 14, -12, 8, 9, 7, "#9ce2ff", "#3b82f6", -0.18, "โรงเรียน");
-  makeBuilding(g, -13, 8, 7, 7, 6, "#ffd2e4", "#ec4899", 0.3, "ร้านขนม");
-  makeTree(g, 11, 8);
-  makeTree(g, -16, 18);
-  makeLamp(g, -6.5, 3);
-  makeLamp(g, 6.5, -5);
+  const city = buildLivingStreet(g, {
+    ground: "#6ec16e",
+    road: "#475569",
+    sidewalk: "#cbd5e1",
+    line: "#facc15",
+    walls: ["#ffcf70", "#9ce2ff", "#ffd2e4", "#bbf7d0"],
+    roofs: ["#e65c4f", "#3b82f6", "#ec4899", "#16a34a"],
+    awnings: ["#ef4444", "#2563eb", "#f59e0b", "#ec4899"],
+    winColor: "#e0f2fe",
+    lampBulb: "#fef08a",
+    treeLeaf: "#22c55e",
+    labelsL: ["ตลาดเช้า", "ร้านขนม", "คาเฟ่", "ห้องสมุด"],
+    labelsR: ["ร้านผลไม้", "โรงเรียน", "เบเกอรี่", "มินิมาร์ท"],
+    carColor: "#f59e0b",
+  });
 
+  // Market fruit stall at curbside
   const stall = new THREE.Group();
-  stall.position.set(4.5, 0, -1.5);
+  stall.position.set(3.2, 0, -2.0);
   stall.rotation.y = -0.35;
-  box(stall, 4.4, 1.8, 2.2, "#a3683b", 0, 0.9, 0);
-  box(stall, 4.8, 0.35, 2.8, "#ef4444", 0, 4.1, 0);
-  box(stall, 0.25, 2.4, 0.25, "#7c4a25", -2.0, 2.9, 1.0);
-  box(stall, 0.25, 2.4, 0.25, "#7c4a25", 2.0, 2.9, 1.0);
-  for (let i = -1.4; i <= 1.4; i += 0.7) {
-    box(stall, 0.45, 0.45, 0.45, i < 0 ? "#ef4444" : "#f59e0b", i, 2.0, 0.2);
+  box(stall, 3.6, 1.5, 1.8, "#a3683b", 0, 0.75, 0);
+  box(stall, 4.0, 0.3, 2.3, "#ef4444", 0, 3.6, 0);
+  box(stall, 0.2, 2.1, 0.2, "#7c4a25", -1.6, 2.5, 0.8);
+  box(stall, 0.2, 2.1, 0.2, "#7c4a25", 1.6, 2.5, 0.8);
+  for (let i = -1.1; i <= 1.1; i += 0.55) {
+    box(stall, 0.4, 0.4, 0.4, i < 0 ? "#ef4444" : "#f59e0b", i, 1.7, 0.15);
   }
   g.add(stall);
 
@@ -294,7 +473,8 @@ function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, su
   return (beatIdx: number, lt: number, dur: number, gt: number, cam: THREE.PerspectiveCamera) => {
     const u = Math.min(1, lt / Math.max(0.2, dur));
     const tense = beatIdx >= 5;
-    setLights(scene, hemi, sun, tense ? "#9aa7b8" : "#87ceeb", tense ? "#cbd5e1" : "#e0f2fe", "#475569", tense ? 0.7 : 0.95, "#fff7ed", tense ? 1.0 : 1.5);
+    setLights(scene, hemi, sun, tense ? "#94a3b8" : "#7dd3fc", tense ? "#cbd5e1" : "#e0f2fe", "#475569", tense ? 0.72 : 0.95, "#fff7ed", tense ? 1.0 : 1.5);
+    city.tick(gt, { walkerExpr: tense ? "shocked" : "neutral" });
     [heroInf, b10, b8, b5, b1, b0, bRed1, bRed0, bubble1].forEach((s) => (s.visible = false));
     chalkSign.visible = false;
     uncleSign.visible = false;
@@ -302,92 +482,80 @@ function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, su
 
     if (beatIdx === 0) {
       const hx = lerp(-0.5, 0.4, u);
-      const hz = lerp(0.8, 2.3, u);
+      const hz = lerp(0.8, 2.2, u);
       poseChar(hero, hx, hz, 0.08, "smile", gt, 1, { walk: gt * 6.5, talk: true });
-      poseChar(npcA, -2.8, lerp(-3.5, -1.4, u), 0.2, "neutral", gt, 2, { walk: gt * 5 });
-      poseChar(npcB, 2.8, lerp(-1.2, -3.4, u), Math.PI - 0.2, "neutral", gt, 3, { walk: gt * 5 });
+      poseChar(npcA, -2.6, lerp(-3.5, -1.4, u), 0.2, "neutral", gt, 2, { walk: gt * 5 });
+      poseChar(npcB, 2.5, lerp(-1.2, -3.4, u), Math.PI - 0.2, "neutral", gt, 3, { walk: gt * 5 });
       poseChar(friend, -1.2, -5.6, 0.15, "neutral", gt, 4);
-      poseChar(uncle, 3.2, -4.5, -0.3, "neutral", gt, 5);
+      poseChar(uncle, 2.9, -4.5, -0.3, "neutral", gt, 5);
       bobBadge(heroInf, hx, 6.2, hz, gt, lt, 0);
-      bobBadge(b10, -2.8, 6.1, lerp(-3.5, -1.4, u), gt, lt, 1);
-      bobBadge(b8, 2.8, 6.1, lerp(-1.2, -3.4, u), gt, lt, 2);
+      bobBadge(b10, -2.6, 6.1, lerp(-3.5, -1.4, u), gt, lt, 1);
+      bobBadge(b8, 2.5, 6.1, lerp(-1.2, -3.4, u), gt, lt, 2);
       bobBadge(b5, -1.2, 6.1, -5.6, gt, lt, 3);
-      camGlide(cam, lt, dur, [-0.5, 5.6, 13.4], [0.2, 5.1, 11.4], [0, 3.4, -0.5], [0, 3.5, 0]);
+      camGlide(cam, lt, dur, [-0.5, 5.5, 13.0], [0.2, 5.1, 11.2], [0, 3.6, -6.0], [0, 3.7, -5.0]);
     } else if (beatIdx === 1) {
-      poseChar(hero, 2.2, 1.8, -0.45, "neutral", gt, 1, { headYaw: Math.sin(gt * 2) * 0.25 });
-      poseChar(npcA, -2.4, -0.8, 0.25, "worried", gt, 2, { armR: -1.1 + Math.sin(gt * 4) * 0.2, headYaw: Math.sin(gt * 3.5) * 0.25 });
+      poseChar(hero, 2.1, 1.8, -0.45, "neutral", gt, 1, { headYaw: Math.sin(gt * 2) * 0.25 });
+      poseChar(npcA, -2.2, -0.8, 0.25, "worried", gt, 2, { armR: -1.1 + Math.sin(gt * 4) * 0.2, headYaw: Math.sin(gt * 3.5) * 0.25 });
       poseChar(npcB, 0.4, -3.6, 0, "bored", gt, 3, { armL: -1.1 + Math.cos(gt * 3) * 0.15 });
-      poseChar(friend, lerp(-4.5, -2.8, u), -4.5, 0.4, "neutral", gt, 4, { walk: gt * 4.5 });
-      poseChar(uncle, 3.4, -4.2, -0.3, "neutral", gt, 5);
+      poseChar(friend, lerp(-3.4, -2.2, u), -4.5, 0.4, "neutral", gt, 4, { walk: gt * 4.5 });
+      poseChar(uncle, 3.0, -4.2, -0.3, "neutral", gt, 5);
       chalkSign.visible = true;
-      chalkSign.position.set(-2.5, 3.5 + Math.sin(gt * 3) * 0.15, 0.2);
-      bobBadge(b8, -2.4, 6.1, -0.8, gt, lt, 1);
+      chalkSign.position.set(-2.3, 3.5 + Math.sin(gt * 3) * 0.15, 0.2);
+      bobBadge(b8, -2.2, 6.1, -0.8, gt, lt, 1);
       bobBadge(b5, 0.4, 6.1, -3.6, gt, lt, 2);
-      bobBadge(heroInf, 2.2, 6.2, 1.8, gt, lt, 0);
-      camGlide(cam, lt, dur, [-1.0, 5.5, 12.2], [0.2, 5.2, 10.8], [-0.5, 3.3, -0.8], [-0.2, 3.2, -0.6]);
+      bobBadge(heroInf, 2.1, 6.2, 1.8, gt, lt, 0);
+      camGlide(cam, lt, dur, [-0.9, 5.4, 12.2], [0.2, 5.1, 10.6], [-0.4, 3.4, -4.0], [-0.1, 3.3, -3.0]);
     } else if (beatIdx === 2) {
       const fallen = u > 0.35;
       const fz = fallen ? 0.5 : lerp(-2.2, 0.5, u / 0.35);
-      poseChar(friend, 0, fz, 0.2, "shocked", gt, 4, {
-        walk: fallen ? 0 : gt * 9,
-        kneel: fallen,
-        armL: fallen ? -1.7 : 0,
-        armR: fallen ? -1.7 : 0,
-        shiver: fallen,
-      });
-      poseChar(hero, -2.6, -1.8, 0.5, "shocked", gt, 1, { armR: -0.9 });
-      poseChar(npcA, 2.7, -2.0, -0.5, "worried", gt, 2, { armL: -0.8 });
-      poseChar(npcB, 3.6, -5.0, -0.4, "nervous", gt, 3);
-      poseChar(uncle, -3.8, -5.0, 0.4, "worried", gt, 5);
-      if (fallen) {
-        bobBadge(b0, 0, 5.2, 0.5, gt, lt - dur * 0.35, 1);
-      } else {
-        bobBadge(b1, 0, 6.1, fz, gt, lt, 1);
-      }
-      bobBadge(heroInf, -2.6, 6.2, -1.8, gt, lt, 0);
-      camGlide(cam, lt, dur, [1.2, 4.7, 10.8], [0.4, 4.1, 9.0], [0, 3.0, -0.5], [0, 2.5, 0.3], {
-        shakeAmp: 0.2,
-        shakeWindow: [dur * 0.33, dur * 0.55],
-      });
+      poseChar(friend, 0, fz, 0.2, "shocked", gt, 4, { walk: fallen ? 0 : gt * 9, kneel: fallen, armL: fallen ? -1.7 : 0, armR: fallen ? -1.7 : 0, shiver: fallen });
+      poseChar(hero, -2.4, -1.8, 0.5, "shocked", gt, 1, { armR: -0.9 });
+      poseChar(npcA, 2.4, -2.0, -0.5, "worried", gt, 2, { armL: -0.8 });
+      poseChar(npcB, 3.2, -5.0, -0.4, "nervous", gt, 3);
+      poseChar(uncle, -3.2, -5.0, 0.4, "worried", gt, 5);
+      if (fallen) bobBadge(b0, 0, 5.2, 0.5, gt, lt - dur * 0.35, 1);
+      else bobBadge(b1, 0, 6.1, fz, gt, lt, 1);
+      bobBadge(heroInf, -2.4, 6.2, -1.8, gt, lt, 0);
+      camGlide(cam, lt, dur, [1.0, 4.7, 10.8], [0.4, 4.2, 9.0], [0, 3.1, -3.0], [0, 2.7, -2.0], { shakeAmp: 0.2, shakeWindow: [dur * 0.33, dur * 0.55] });
     } else if (beatIdx === 3) {
       const hx = lerp(-1.2, 0.6, u);
       poseChar(hero, hx, 1.5, 0.15 + Math.sin(gt * 3) * 0.2, "grin", gt, 1, { walk: gt * 7.5, talk: true, waveL: true, waveR: true });
-      poseChar(npcA, -3.0, -2.2, 0.4, "nervous", gt, 2, { headYaw: -0.2 + Math.sin(gt * 2) * 0.1 });
-      poseChar(npcB, 3.0, -2.5, -0.4, "worried", gt, 3);
-      poseChar(friend, -3.6, -5.5, 0.3, "bored", gt, 4);
-      poseChar(uncle, 3.5, -4.2, -0.3, "worried", gt, 5);
+      poseChar(npcA, -2.8, -2.2, 0.4, "nervous", gt, 2, { headYaw: -0.2 + Math.sin(gt * 2) * 0.1 });
+      poseChar(npcB, 2.8, -2.5, -0.4, "worried", gt, 3);
+      poseChar(friend, -3.2, -5.5, 0.3, "bored", gt, 4);
+      poseChar(uncle, 3.1, -4.2, -0.3, "worried", gt, 5);
       bobBadge(heroInf, hx, 6.2, 1.5, gt, lt, 0);
-      bobBadge(bubble1, hx + 1.6, 5.2 + Math.sin(gt * 5) * 0.25, 2.0, gt, lt, 2);
-      bobBadge(b5, -3.0, 6.1, -2.2, gt, lt, 1);
-      camGlide(cam, lt, dur, [-0.6, 5.0, 11.8], [0.6, 4.6, 10.2], [0, 3.5, 0.4], [0.4, 3.5, 0.8]);
+      bobBadge(bubble1, hx + 1.5, 5.2 + Math.sin(gt * 5) * 0.25, 2.0, gt, lt, 2);
+      bobBadge(b5, -2.8, 6.1, -2.2, gt, lt, 1);
+      camGlide(cam, lt, dur, [-0.6, 5.0, 11.8], [0.6, 4.7, 10.2], [0, 3.6, -4.0], [0.3, 3.6, -3.0]);
     } else if (beatIdx === 4) {
       poseChar(hero, -1.2, 1.2, 0.5, "grin", gt, 1, { talk: true, waveR: true });
-      poseChar(npcA, 2.2, -0.4, -0.6, "nervous", gt, 2, { armR: -1.2 - Math.sin(gt * 7) * 0.3, armL: -0.9, shiver: true });
-      poseChar(uncle, 3.6, -3.8, -0.4, "worried", gt, 5);
-      poseChar(npcB, -3.4, -3.8, 0.4, "worried", gt, 3);
-      poseChar(friend, 3.8, -5.8, -0.3, "neutral", gt, 4);
+      poseChar(npcA, 2.1, -0.4, -0.6, "nervous", gt, 2, { armR: -1.2 - Math.sin(gt * 7) * 0.3, armL: -0.9, shiver: true });
+      poseChar(uncle, 3.1, -3.8, -0.4, "worried", gt, 5);
+      poseChar(npcB, -3.0, -3.8, 0.4, "worried", gt, 3);
+      poseChar(friend, 3.3, -5.8, -0.3, "neutral", gt, 4);
       bobBadge(heroInf, -1.2, 6.2, 1.2, gt, lt, 0);
-      bobBadge(b1, 2.2, 6.1, -0.4, gt, lt, 1);
+      bobBadge(b1, 2.1, 6.1, -0.4, gt, lt, 1);
       bobBadge(bubble1, -1.4, 5.1, 1.5, gt, lt, 2);
-      camGlide(cam, lt, dur, [0.9, 5.0, 11.2], [0.2, 4.6, 9.8], [0.4, 3.3, 0.2], [0.6, 3.4, 0.2]);
+      camGlide(cam, lt, dur, [0.9, 5.0, 11.2], [0.2, 4.6, 9.8], [0.3, 3.4, -3.0], [0.5, 3.5, -3.0]);
     } else if (beatIdx === 5) {
-      poseChar(hero, -2.0, 1.2, 0.65, "shocked", gt, 1, { armL: -0.5 });
-      poseChar(uncle, 2.2, -0.4, -0.55, "worried", gt, 5, { armL: -0.9, armR: -0.9, shiver: true });
-      poseChar(npcA, -3.4, -3.8, 0.5, "nervous", gt, 2);
-      poseChar(npcB, 3.6, -4.0, -0.6, "worried", gt, 3);
+      poseChar(hero, -1.9, 1.2, 0.65, "shocked", gt, 1, { armL: -0.5 });
+      poseChar(uncle, 2.1, -0.4, -0.55, "worried", gt, 5, { armL: -0.9, armR: -0.9, shiver: true });
+      poseChar(npcA, -3.0, -3.8, 0.5, "nervous", gt, 2);
+      poseChar(npcB, 3.2, -4.0, -0.6, "worried", gt, 3);
       poseChar(friend, 0, -5.8, 0, "shocked", gt, 4);
       uncleSign.visible = true;
       uncleSign.position.set(1.15 + Math.sin(gt * 45) * 0.04, 3.35 + Math.cos(gt * 38) * 0.03, 1.0);
       uncleSign.rotation.y = -0.12;
-      bobBadge(b1, 2.2, 6.1, -0.4, gt, lt, 1);
-      bobBadge(heroInf, -2.0, 6.2, 1.2, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.4, 4.8, 12.6], [0.0, 4.5, 11.0], [0.2, 3.4, 0.3], [0.2, 3.4, 0.3]);
+      bobBadge(b1, 2.1, 6.1, -0.4, gt, lt, 1);
+      bobBadge(heroInf, -1.9, 6.2, 1.2, gt, lt, 0);
+      camGlide(cam, lt, dur, [0.4, 4.8, 12.2], [0.0, 4.5, 10.8], [0.2, 3.5, -2.0], [0.2, 3.5, -2.0]);
     } else if (beatIdx === 6) {
       const hit = u > 0.4;
       poseChar(hero, -1.8, 1.2, 0.75, "shocked", gt, 1, { talk: !hit, armR: -1.1 });
-      poseChar(uncle, 2.2, -0.4, -0.7, "shocked", gt, 5, { kneel: hit, armL: -1.8, armR: -1.8, shiver: hit });
-      poseChar(npcA, -3.4, -3.8, 0.5, "shocked", gt, 2);
-      poseChar(npcB, 3.6, -4.0, -0.6, "shocked", gt, 3);
+      poseChar(uncle, 2.1, -0.4, -0.7, "shocked", gt, 5, { kneel: hit, armL: -1.8, armR: -1.8, shiver: hit });
+      poseChar(npcA, -3.0, -3.8, 0.5, "shocked", gt, 2);
+      poseChar(npcB, 3.2, -4.0, -0.6, "shocked", gt, 3);
       poseChar(friend, 0, -5.8, 0, "shocked", gt, 4);
       if (u > 0.15 && u < 0.75) {
         beam.visible = true;
@@ -395,24 +563,21 @@ function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, su
         beam.position.set(lerp(-1.0, 1.8, bu), 5.0, lerp(1.0, -0.2, bu));
         beam.rotation.y = 1.15;
       }
-      if (hit) bobBadge(bRed0, 2.2, 5.2, -0.4, gt, lt - dur * 0.4, 1);
-      else bobBadge(b1, 2.2, 6.1, -0.4, gt, lt, 1);
+      if (hit) bobBadge(bRed0, 2.1, 5.2, -0.4, gt, lt - dur * 0.4, 1);
+      else bobBadge(b1, 2.1, 6.1, -0.4, gt, lt, 1);
       bobBadge(heroInf, -1.8, 6.2, 1.2, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.0, 4.9, 11.2], [0.4, 4.6, 9.8], [0.2, 3.3, 0.2], [0.6, 3.2, 0.1], {
-        shakeAmp: 0.22,
-        shakeWindow: [dur * 0.38, dur * 0.62],
-      });
+      camGlide(cam, lt, dur, [0.0, 4.9, 11.2], [0.4, 4.6, 9.8], [0.2, 3.4, -2.0], [0.5, 3.3, -2.0], { shakeAmp: 0.22, shakeWindow: [dur * 0.38, dur * 0.62] });
     } else {
       poseChar(hero, 0, 1.2, 0.05, "shocked", gt, 1, { armL: -2.15, armR: -2.15, shiver: true });
-      poseChar(uncle, 2.9, -1.8, -0.4, "worried", gt, 5, { kneel: true });
-      poseChar(npcA, -2.9, -1.4, 0.4, "shocked", gt, 2, { armL: -1.4, shiver: true });
-      poseChar(npcB, 2.8, -5.2, -0.5, "shocked", gt, 3, { shiver: true });
-      poseChar(friend, -2.7, -5.5, 0.4, "shocked", gt, 4, { shiver: true });
+      poseChar(uncle, 2.8, -1.8, -0.4, "worried", gt, 5, { kneel: true });
+      poseChar(npcA, -2.8, -1.4, 0.4, "shocked", gt, 2, { armL: -1.4, shiver: true });
+      poseChar(npcB, 2.6, -5.2, -0.5, "shocked", gt, 3, { shiver: true });
+      poseChar(friend, -2.6, -5.5, 0.4, "shocked", gt, 4, { shiver: true });
       bobBadge(heroInf, 0, 6.2, 1.2, gt, lt, 0);
-      bobBadge(bRed0, 2.9, 5.3, -1.8, gt, lt, 1);
-      bobBadge(bRed1, -2.9, 6.1, -1.4, gt, lt, 2);
-      bobBadge(b0, -2.7, 6.1, -5.5, gt, lt, 3);
-      camGlide(cam, lt, dur, [0, 5.6, 11.8], [0, 9.4, 16.2], [0, 3.2, 0.4], [0, 3.0, -1.5]);
+      bobBadge(bRed0, 2.8, 5.3, -1.8, gt, lt, 1);
+      bobBadge(bRed1, -2.8, 6.1, -1.4, gt, lt, 2);
+      bobBadge(b0, -2.6, 6.1, -5.5, gt, lt, 3);
+      camGlide(cam, lt, dur, [0, 5.8, 12.0], [0, 9.8, 16.5], [0, 3.4, -3.0], [0, 3.6, -6.0]);
     }
   };
 }
@@ -420,15 +585,31 @@ function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, su
 function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
   const g = new THREE.Group();
   scene.add(g);
-  box(g, 90, 0.4, 90, "#434c5e", 0, -0.2, 0, false);
-  box(g, 14, 0.44, 90, "#2b3240", 0, -0.18, 0, false);
 
-  makeBuilding(g, -13, -8, 8, 9, 7, "#f59e0b", "#7c2d12", 0.1, "ร้านกาแฟ");
-  makeBuilding(g, 13, -9, 8, 10, 7, "#fb7185", "#881337", -0.1, "ร้านของชำ");
-  const tower = box(g, 5.5, 19, 5.5, "#64748b", -12, 9.5, -24);
-  makeBoardSign(tower, "6:00 PM", "#fef2f2", "#dc2626", 4.2, 2.2, 0, 5.5, 2.85);
-  makeLamp(g, -6.5, 2.5);
-  makeLamp(g, 6.5, -3);
+  const city = buildLivingStreet(g, {
+    ground: "#475569",
+    road: "#2b3240",
+    sidewalk: "#94a3b8",
+    line: "#fb923c",
+    walls: ["#f59e0b", "#fb7185", "#a78bfa", "#38bdf8"],
+    roofs: ["#7c2d12", "#881337", "#4c1d95", "#1e3a8a"],
+    awnings: ["#ea580c", "#e11d48", "#7c3aed", "#0284c7"],
+    winColor: "#fde68a",
+    lampBulb: "#fdba74",
+    treeLeaf: "#15803d",
+    labelsL: ["ร้านกาแฟ", "ร้านหนังสือ", "ซักรีด", "โฮสเทล"],
+    labelsR: ["ร้านของชำ", "ร้านเกม", "ราเมง", "อพาร์ตเมนต์"],
+    carColor: "#ef4444",
+    skyline: false,
+    clouds: false,
+  });
+
+  // Towering 6:00 PM Clock Tower dead-center down the avenue
+  const tower = box(g, 5.4, 21, 5.4, "#475569", 0, 10.5, -28);
+  box(g, 6.2, 1.4, 6.2, "#1e293b", 0, 21.6, -28);
+  makeBoardSign(tower, "6:00 PM", "#fef2f2", "#dc2626", 4.2, 2.2, 0, 6.5, 2.85);
+  makeBuilding(g, -7.0, -34, 7, 15, 7, "#fb7185", "#881337", 0, { winColor: "#fde68a", floors: 3 });
+  makeBuilding(g, 7.0, -34, 7, 16, 7, "#a78bfa", "#4c1d95", 0, { winColor: "#fde68a", floors: 4 });
 
   const hero = new Char({ skin: "#f5c9a6", shirt: "#ec4899", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "pony" }, 0);
   const newbie = new Char({ skin: "#edc09c", shirt: "#38bdf8", pants: "#334155", hair: "#475569", hat: "#ef4444", hairStyle: "short" }, 0);
@@ -461,6 +642,7 @@ function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     const u = Math.min(1, lt / Math.max(0.2, dur));
     const dusk = beatIdx >= 4;
     setLights(scene, hemi, sun, dusk ? "#2a1848" : "#ff8a4c", dusk ? "#818cf8" : "#fed7aa", "#1e1b4b", dusk ? 0.8 : 0.95, dusk ? "#c084fc" : "#fdba74", 1.4);
+    city.tick(gt, { walkerExpr: "nervous", bow: beatIdx === 1 || beatIdx === 2 ? 0.8 : 0 });
     coin.visible = false;
     cap.visible = false;
     skyPanel.visible = false;
@@ -471,18 +653,18 @@ function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     newbie.root.visible = true;
 
     if (beatIdx === 0) {
-      poseChar(hero, 0, lerp(0.8, 2.4, u), 0.05, "worried", gt, 1, { walk: gt * 5, talk: true });
-      poseChar(npcA, -2.9, lerp(-3.2, -1.2, u), 0.3, "nervous", gt, 2, { walk: gt * 5.5, bow: 0.4 });
-      poseChar(npcB, 2.9, lerp(-1.0, -3.2, u), Math.PI - 0.3, "nervous", gt, 3, { walk: gt * 5.5, bow: 0.4 });
+      poseChar(hero, 0, lerp(0.8, 2.3, u), 0.05, "worried", gt, 1, { walk: gt * 5, talk: true });
+      poseChar(npcA, -2.7, lerp(-3.2, -1.2, u), 0.3, "nervous", gt, 2, { walk: gt * 5.5, bow: 0.4 });
+      poseChar(npcB, 2.7, lerp(-1.0, -3.2, u), Math.PI - 0.3, "nervous", gt, 3, { walk: gt * 5.5, bow: 0.4 });
       poseChar(newbie, -1.4, -5.6, 0.1, "neutral", gt, 4);
-      camGlide(cam, lt, dur, [-0.6, 5.6, 13.0], [0.4, 5.1, 11.4], [0, 3.6, -2], [0, 3.5, -1]);
+      camGlide(cam, lt, dur, [-0.5, 5.4, 12.6], [0.4, 5.0, 11.2], [0, 4.2, -8.0], [0, 4.4, -8.0]);
     } else if (beatIdx === 1) {
       const bz = lerp(-1.5, 2.0, u);
       poseChar(hero, 1.5, bz, -0.2, "nervous", gt, 1, { bow: 0.9, walk: gt * 7 });
-      poseChar(npcA, -2.4, bz - 0.8, 0.2, "nervous", gt, 2, { bow: 1.0, walk: gt * 7 });
-      poseChar(npcB, 2.8, bz - 2.4, -0.2, "nervous", gt, 3, { bow: 1.0, walk: gt * 6 });
+      poseChar(npcA, -2.3, bz - 0.8, 0.2, "nervous", gt, 2, { bow: 1.0, walk: gt * 7 });
+      poseChar(npcB, 2.7, bz - 2.4, -0.2, "nervous", gt, 3, { bow: 1.0, walk: gt * 6 });
       newbie.root.visible = false;
-      camGlide(cam, lt, dur, [0.4, 5.8, 12.2], [-0.2, 5.2, 10.6], [0, 2.4, -1.5], [0, 2.4, 0.5]);
+      camGlide(cam, lt, dur, [0.4, 5.6, 12.0], [-0.2, 5.1, 10.6], [0, 2.8, -5.0], [0, 2.8, -3.0]);
     } else if (beatIdx === 2) {
       const vanished = u > 0.45;
       newbie.root.visible = !vanished;
@@ -495,22 +677,19 @@ function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
         const dropU = Math.min(1, (u - 0.45) / 0.25);
         cap.position.set(0, lerp(4.2, 0.25, dropU) + Math.abs(Math.sin(dropU * Math.PI * 2)) * (1 - dropU) * 0.6, 0.5);
       }
-      poseChar(hero, -2.5, -1.2, 0.5, "shocked", gt, 1, { bow: 0.35 });
-      poseChar(npcA, 2.6, -1.5, -0.5, "nervous", gt, 2, { bow: 0.5 });
-      poseChar(npcB, 3.4, -4.5, -0.4, "worried", gt, 3, { bow: 0.5 });
-      camGlide(cam, lt, dur, [0.5, 4.6, 11.0], [-0.2, 4.0, 9.4], [0, 2.4, 0], [0, 1.4, 0.3], {
-        shakeAmp: 0.18,
-        shakeWindow: [dur * 0.42, dur * 0.58],
-      });
+      poseChar(hero, -2.4, -1.2, 0.5, "shocked", gt, 1, { bow: 0.35 });
+      poseChar(npcA, 2.5, -1.5, -0.5, "nervous", gt, 2, { bow: 0.5 });
+      poseChar(npcB, 3.2, -4.5, -0.4, "worried", gt, 3, { bow: 0.5 });
+      camGlide(cam, lt, dur, [0.5, 4.6, 11.0], [-0.2, 4.0, 9.4], [0, 2.6, -2.0], [0, 1.8, -1.0], { shakeAmp: 0.18, shakeWindow: [dur * 0.42, dur * 0.58] });
     } else if (beatIdx === 3) {
       coin.visible = true;
       coin.position.set(lerp(0.2, 1.8, u), 0.3 + Math.abs(Math.sin(u * Math.PI * 2.5)) * 2.2, 1.8);
       coin.rotation.y = gt * 12;
       poseChar(hero, -0.5, 1.5, 0.2, "shocked", gt, 1, { headTilt: lerp(0.2, -0.75, smooth(u)), armR: -1.1 });
-      poseChar(npcA, -2.8, -2.5, 0.4, "shocked", gt, 2, { bow: 0.5 });
-      poseChar(npcB, 2.8, -3.0, -0.4, "nervous", gt, 3, { bow: 0.5 });
+      poseChar(npcA, -2.7, -2.5, 0.4, "shocked", gt, 2, { bow: 0.5 });
+      poseChar(npcB, 2.7, -3.0, -0.4, "nervous", gt, 3, { bow: 0.5 });
       newbie.root.visible = false;
-      camGlide(cam, lt, dur, [0.6, 4.4, 11.0], [0.2, 3.8, 9.6], [0.2, 2.2, 1.0], [0.2, 3.8, 1.0]);
+      camGlide(cam, lt, dur, [0.6, 4.4, 11.0], [0.2, 3.8, 9.6], [0.2, 2.6, -2.0], [0.2, 4.2, -2.0]);
     } else if (beatIdx === 4) {
       skyPanel.visible = true;
       poseChar(hero, 0, 3.0, 0, "awe", gt, 1, { headTilt: -0.78 });
@@ -527,23 +706,16 @@ function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
       alertPanel.position.y = lerp(22, 16, smooth(Math.min(1, u * 2.5)));
       poseChar(hero, 0, lerp(1.5, 2.6, u), 0.1, "shocked", gt, 1, { headTilt: -0.4, armL: -1.4, armR: -1.4, shiver: true });
       newbie.root.visible = false;
-      camGlide(cam, lt, dur, [0, 4.8, 12.2], [0, 4.4, 10.8], [0, 7.0, -4.0], [0, 8.8, -5.0], {
-        shakeAmp: 0.25,
-        shakeWindow: [0, dur * 0.3],
-      });
+      camGlide(cam, lt, dur, [0, 4.8, 12.2], [0, 4.4, 10.8], [0, 7.0, -4.0], [0, 8.8, -5.0], { shakeAmp: 0.25, shakeWindow: [0, dur * 0.3] });
     } else {
       alertPanel.visible = true;
       cursor.visible = true;
-      const cy = lerp(11.6, 6.4, smooth(Math.min(1, u * 1.15)));
-      cursor.position.set(0.6, cy, 2.0);
+      cursor.position.set(0.6, lerp(11.6, 6.4, smooth(Math.min(1, u * 1.15))), 2.0);
       bobBadge(deleteBadge, -1.35, 5.5, 2.2, gt, lt, 1);
       poseChar(hero, 0, 2.0, 0, "shocked", gt, 1, { armL: -1.9, armR: -1.9, shiver: u > 0.5 });
       hero.root.visible = u < 0.88 || Math.floor(gt * 30) % 2 === 0;
       newbie.root.visible = false;
-      camGlide(cam, lt, dur, [0, 6.2, 13.4], [0, 5.4, 11.6], [0, 5.6, 1.5], [0, 4.8, 1.5], {
-        shakeAmp: 0.22,
-        shakeWindow: [dur * 0.8, dur],
-      });
+      camGlide(cam, lt, dur, [0, 6.2, 13.4], [0, 5.4, 11.6], [0, 5.6, 1.5], [0, 4.8, 1.5], { shakeAmp: 0.22, shakeWindow: [dur * 0.8, dur] });
     }
   };
 }
@@ -551,14 +723,28 @@ function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
 function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
   const g = new THREE.Group();
   scene.add(g);
-  box(g, 90, 0.4, 90, "#f5d0fe", 0, -0.2, 0, false);
-  box(g, 16, 0.44, 90, "#e9d5ff", 0, -0.18, 0, false);
 
-  makeBuilding(g, -13, -9, 8, 9, 7, "#fbcfe8", "#f472b6", 0.12);
-  makeBuilding(g, 13, -9, 8, 9, 7, "#bae6fd", "#38bdf8", -0.12);
-  makeBuilding(g, 0, -17, 10, 10, 7, "#1e293b", "#ef4444", 0, "UPGRADE ROOM");
-  makeLamp(g, -6, 1, "#38bdf8");
-  makeLamp(g, 6, 1, "#38bdf8");
+  const city = buildLivingStreet(g, {
+    ground: "#f5d0fe",
+    road: "#cbd5e1",
+    sidewalk: "#fce7f3",
+    line: "#f472b6",
+    walls: ["#fbcfe8", "#bae6fd", "#ddd6fe", "#bbf7d0"],
+    roofs: ["#ec4899", "#0ea5e9", "#8b5cf6", "#10b981"],
+    awnings: ["#f472b6", "#38bdf8", "#a78bfa", "#34d399"],
+    winColor: "#e0f2fe",
+    lampBulb: "#38bdf8",
+    treeLeaf: "#4ade80",
+    labelsL: ["SMILE CAFE", "HAPPY MART", "JOY GYM", "SMILE!"],
+    labelsR: ["BE HAPPY", "CANDY", "CLINIC", "PARK"],
+    carColor: "#ec4899",
+    skyline: false,
+  });
+
+  // Towering UPGRADE ROOM HQ centered at end of plaza
+  makeBuilding(g, 0, -24, 11, 14, 7, "#1e293b", "#ef4444", 0, { label: "UPGRADE ROOM", winColor: "#ef4444", floors: 3 });
+  makeBuilding(g, -8, -32, 7, 17, 7, "#fbcfe8", "#ec4899", 0, { floors: 4 });
+  makeBuilding(g, 8, -32, 7, 16, 7, "#bae6fd", "#0ea5e9", 0, { floors: 4 });
 
   const hero = new Char({ skin: "#f5c9a6", shirt: "#6366f1", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "messy" }, 0);
   const friend = new Char({ skin: "#edc09c", shirt: "#f8fafc", pants: "#334155", hair: "#3b2314", hat: "#fff", hairStyle: "short" }, 0);
@@ -596,6 +782,7 @@ function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: T
     const u = Math.min(1, lt / Math.max(0.2, dur));
     const redMode = beatIdx === 3 || beatIdx === 4;
     setLights(scene, hemi, sun, redMode ? "#2c111d" : "#bfe9ff", redMode ? "#fca5a5" : "#fdf2f8", "#475569", 0.9, redMode ? "#ef4444" : "#ffffff", 1.45);
+    city.tick(gt, { walkerExpr: "grin" });
     scanBeam.visible = false;
     badgeOk.visible = false;
     badgeCount.visible = false;
@@ -613,34 +800,34 @@ function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: T
     });
 
     if (beatIdx === 0) {
-      poseChar(hero, 0, lerp(0.8, 2.5, u), 0.08, "grin", gt, 1, { walk: gt * 5.5, talk: true });
+      poseChar(hero, 0, lerp(0.8, 2.4, u), 0.08, "grin", gt, 1, { walk: gt * 5.5, talk: true });
       poseChar(npcA, -2.7, lerp(-2.5, -0.8, u), 0.25, "grin", gt, 2, { walk: gt * 5.5 });
       poseChar(npcB, 2.7, lerp(-0.5, -2.5, u), Math.PI - 0.25, "grin", gt, 3, { walk: gt * 5.5 });
       poseChar(friend, -1.2, -4.8, 0.1, "grin", gt, 4);
       bobBadge(badgeOk, -2.1, 6.2, lerp(-2.5, -0.8, u), gt, lt, 1);
-      camGlide(cam, lt, dur, [-0.5, 5.6, 12.8], [0.4, 5.2, 11.4], [0, 3.4, -0.5], [0, 3.5, 0]);
+      camGlide(cam, lt, dur, [-0.5, 5.5, 12.6], [0.4, 5.1, 11.2], [0, 3.8, -6.0], [0, 3.9, -5.0]);
     } else if (beatIdx === 1) {
       poseChar(hero, -2.1, 1.5, 0.2, "grin", gt, 1, { walk: gt * 4 });
       poseChar(npcA, 2.1, 0.5, -0.2, "grin", gt, 2);
-      poseChar(npcB, 3.2, -3.5, -0.3, "grin", gt, 3);
-      poseChar(friend, -3.4, -4.0, 0.3, "grin", gt, 4);
+      poseChar(npcB, 3.1, -3.5, -0.3, "grin", gt, 3);
+      poseChar(friend, -3.2, -4.0, 0.3, "grin", gt, 4);
       scanBeamMat.color.set("#22c55e");
       scanBeam.visible = true;
       scanBeam.position.set(2.1 + Math.sin(gt * 2.5) * 0.6, 3.8, 0.5);
       bobBadge(badgeOk, 2.1, 6.4, 0.5, gt, lt, 1);
-      camGlide(cam, lt, dur, [0.8, 5.6, 12.6], [-0.4, 5.2, 11.2], [0, 3.4, -1.5], [0.4, 3.4, -0.5]);
+      camGlide(cam, lt, dur, [0.8, 5.5, 12.4], [-0.4, 5.1, 11.0], [0, 3.7, -5.0], [0.3, 3.7, -4.0]);
     } else if (beatIdx === 2) {
       poseChar(friend, 0, lerp(-5.0, 1.4, u), 0.1, "grin", gt, 4, { walk: gt * 4.5, frozen: true });
       poseChar(hero, -2.6, 0.2, 0.5, "shocked", gt, 1, { armR: -0.9 });
       poseChar(npcA, 2.9, -2.5, -0.4, "grin", gt, 2);
-      poseChar(npcB, -3.5, -4.5, 0.3, "grin", gt, 3);
-      camGlide(cam, lt, dur, [0.4, 5.0, 12.0], [-0.4, 4.7, 10.6], [0, 3.5, -4.0], [0, 3.4, 0.5]);
+      poseChar(npcB, -3.4, -4.5, 0.3, "grin", gt, 3);
+      camGlide(cam, lt, dur, [0.4, 5.0, 12.0], [-0.4, 4.7, 10.6], [0, 3.6, -6.0], [0, 3.5, -3.0]);
     } else if (beatIdx === 3) {
       poseChar(hero, 0, 1.6, 0.05, u > 0.2 ? "bored" : "smile", gt, 1, { armL: 0, armR: 0 });
-      poseChar(npcA, -2.9, -1.5, 0.4, "nervous", gt, 2, { shiver: u > 0.3 });
-      poseChar(npcB, 2.9, -1.8, -0.4, "nervous", gt, 3, { shiver: u > 0.3 });
-      poseChar(friend, -3.6, -5.0, 0.2, "grin", gt, 4);
-      camGlide(cam, lt, dur, [0, 5.0, 10.8], [0, 4.4, 8.6], [0, 3.5, 1.2], [0, 3.8, 1.4]);
+      poseChar(npcA, -2.8, -1.5, 0.4, "nervous", gt, 2, { shiver: u > 0.3 });
+      poseChar(npcB, 2.8, -1.8, -0.4, "nervous", gt, 3, { shiver: u > 0.3 });
+      poseChar(friend, -3.4, -5.0, 0.2, "grin", gt, 4);
+      camGlide(cam, lt, dur, [0, 5.0, 10.8], [0, 4.4, 8.8], [0, 3.6, -2.0], [0, 3.8, -1.0]);
     } else if (beatIdx === 4) {
       poseChar(hero, 0, 2.0, 0, "shocked", gt, 1, { shiver: true });
       poseChar(npcA, lerp(-2.2, -5.2, u), -2.5, -1.2, "grin", gt, 2, { walk: gt * 8 });
@@ -651,18 +838,18 @@ function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: T
       scanBeam.visible = true;
       scanBeam.position.set(0, 3.8, 2.0);
       bobBadge(badgeCount, 0, 6.4, 2.0, gt, lt, 0);
-      camGlide(cam, lt, dur, [0, 5.6, 11.4], [0, 6.4, 13.4], [0, 3.4, 0.8], [0, 3.1, 0.4]);
+      camGlide(cam, lt, dur, [0, 5.6, 11.4], [0, 6.4, 13.4], [0, 3.6, -3.0], [0, 3.4, -4.0]);
     } else if (beatIdx === 5) {
       poseChar(hero, 0, 2.0, 0, "awe", gt, 1);
-      poseChar(npcA, -3.4, -3.5, 0.4, "grin", gt, 2);
-      poseChar(npcB, 3.4, -3.5, -0.4, "grin", gt, 3);
+      poseChar(npcA, -3.3, -3.5, 0.4, "grin", gt, 2);
+      poseChar(npcB, 3.3, -3.5, -0.4, "grin", gt, 3);
       poseChar(friend, 0, -7.5, 0, "grin", gt, 4);
       scanBeamMat.color.set("#10b981");
       scanBeamMat.opacity = 0.3;
       scanBeam.visible = true;
       scanBeam.position.set(0, 3.8, 2.0);
       bobBadge(badgeCreator, 0, 6.4, 2.0, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.6, 5.6, 12.6], [-0.4, 5.2, 11.2], [0, 3.3, 0.5], [0, 3.5, 0.5]);
+      camGlide(cam, lt, dur, [0.6, 5.6, 12.6], [-0.4, 5.2, 11.2], [0, 3.5, -3.0], [0, 3.7, -3.0]);
     } else if (beatIdx === 6) {
       poseChar(hero, 0, 1.8, 0.05, "shocked", gt, 1, { armL: -1.1, armR: -1.1, shiver: true });
       poseChar(npcA, -3.2, -3.0, 0.4, "grin", gt, 2);
@@ -670,16 +857,16 @@ function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: T
       poseChar(friend, -1.6, -6.0, 0.2, "grin", gt, 4);
       notebook.visible = true;
       notebook.position.set(1.2, 3.2 + Math.sin(gt * 6) * 0.08, 2.4);
-      camGlide(cam, lt, dur, [0.6, 4.6, 10.2], [0.2, 4.3, 8.6], [0.3, 3.5, 1.8], [0.4, 3.5, 1.8]);
+      camGlide(cam, lt, dur, [0.6, 4.6, 10.2], [0.2, 4.3, 8.6], [0.3, 3.5, 1.0], [0.4, 3.5, 1.0]);
     } else {
       const yaw = lerp(0.5, 0, smooth(Math.min(1, u * 1.5)));
       poseChar(hero, 0, 2.2, 0.05, "shocked", gt, 1, { armL: -1.2, armR: -1.2, shiver: true });
-      poseChar(npcA, -2.8, -1.0, 0.2 - yaw, "grin", gt, 2, { headYaw: yaw * 0.5 });
-      poseChar(npcB, 2.8, -1.0, -0.2 + yaw, "grin", gt, 3, { headYaw: -yaw * 0.5 });
+      poseChar(npcA, -2.7, -1.0, 0.2 - yaw, "grin", gt, 2, { headYaw: yaw * 0.5 });
+      poseChar(npcB, 2.7, -1.0, -0.2 + yaw, "grin", gt, 3, { headYaw: -yaw * 0.5 });
       poseChar(friend, 0, -3.2, 0, "grin", gt, 4);
       photo.visible = true;
       photo.position.set(1.45, 2.9 + Math.sin(gt * 3) * 0.08, 3.0);
-      camGlide(cam, lt, dur, [0, 5.4, 11.0], [0, 8.2, 14.6], [0, 3.4, 0.2], [0, 3.2, -0.8]);
+      camGlide(cam, lt, dur, [0, 5.4, 11.0], [0, 8.4, 14.8], [0, 3.6, -3.0], [0, 3.6, -6.0]);
     }
   };
 }
@@ -687,19 +874,47 @@ function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: T
 function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
   const g = new THREE.Group();
   scene.add(g);
-  box(g, 90, 0.4, 90, "#1f2430", 0, -0.2, 0, false);
-  box(g, 14, 0.44, 90, "#2f3747", 0, -0.18, 0, false);
-  box(g, 14, 0.46, 0.5, "#f8fafc", 0, -0.17, -1.5, false);
 
-  box(g, 3.6, 6.2, 3.6, "#475569", -8.5, 3.1, -2.0);
-  box(g, 2.6, 2.2, 0.2, "#93c5fd", -8.5, 4.2, -0.15, 0.03);
+  const city = buildLivingStreet(g, {
+    ground: "#1e2433",
+    road: "#2a3142",
+    sidewalk: "#475569",
+    line: "#eab308",
+    walls: ["#334155", "#1e293b", "#3f3f46", "#27272a"],
+    roofs: ["#0f172a", "#1e1b4b", "#18181b", "#09090b"],
+    awnings: ["#1d4ed8", "#b91c1c", "#334155", "#4338ca"],
+    winColor: "#fde047",
+    lampBulb: "#fde047",
+    treeLeaf: "#166534",
+    labelsL: ["CHECKPOINT", "GUARD POST", "SECTOR 1", "APARTMENT"],
+    labelsR: ["CONTAINMENT", "SECURITY", "EXIT A", "TOWER"],
+    carColor: "#334155",
+    clouds: false,
+    walkers: false,
+  });
+
+  // Overhead Checkpoint Gantry Arch across the road (high enough for clean camera view)
+  box(g, 0.8, 7.6, 0.8, "#475569", -4.4, 3.8, -2.5);
+  box(g, 0.8, 7.6, 0.8, "#475569", 4.4, 3.8, -2.5);
+  box(g, 9.8, 1.2, 1.0, "#334155", 0, 7.6, -2.5);
+  makeBoardSign(g, "SECTOR-1 CHECKPOINT", "#1e293b", "#fde047", 5.8, 1.0, 0, 7.6, -1.9, 0);
+
+  // Guard booth + lifting barrier arm + frosted containment room
+  box(g, 3.0, 5.2, 3.0, "#475569", -5.8, 2.6, -1.5);
+  box(g, 2.2, 1.8, 0.2, "#93c5fd", -5.8, 3.6, 0.05, 0.03);
   const barrierArm = new THREE.Group();
-  barrierArm.position.set(-6.5, 2.0, -1.5);
-  box(barrierArm, 12.5, 0.35, 0.35, "#ef4444", 6.2, 0, 0);
+  barrierArm.position.set(-4.3, 2.0, -1.5);
+  box(barrierArm, 8.8, 0.35, 0.35, "#ef4444", 4.4, 0, 0);
   g.add(barrierArm);
 
-  box(g, 7, 6.5, 6, "#64748b", 10.5, 3.25, -4.5);
-  box(g, 4.5, 4.2, 0.2, "#cbd5e1", 10.5, 2.6, -1.45, 0.03);
+  box(g, 5.0, 6.0, 5.0, "#64748b", 6.5, 3.0, -4.5);
+  box(g, 3.4, 3.8, 0.2, "#cbd5e1", 6.5, 2.4, -1.95, 0.03);
+
+  // Parked Police Cruiser with flashing lightbar
+  const copCar = makeCar("#1e3a8a", "#ffffff", true);
+  copCar.g.position.set(-2.2, 0, -9.5);
+  copCar.g.rotation.y = 0.4;
+  g.add(copCar.g);
 
   const coneMat = new THREE.MeshBasicMaterial({ color: "#fde047", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false });
   const floodCone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 10, 20, 1, true), coneMat);
@@ -731,7 +946,13 @@ function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
 
   return (beatIdx: number, lt: number, dur: number, gt: number, cam: THREE.PerspectiveCamera) => {
     const u = Math.min(1, lt / Math.max(0.2, dur));
-    setLights(scene, hemi, sun, "#0c1228", "#64748b", "#0f172a", 0.7, "#fde047", 1.7, [10, 22, 12]);
+    setLights(scene, hemi, sun, "#0c1228", "#64748b", "#0f172a", 0.72, "#fde047", 1.7, [10, 22, 12]);
+    city.tick(gt, { carEnabled: false });
+    if (copCar.barR && copCar.barB) {
+      const flash = Math.floor(gt * 6) % 2 === 0;
+      (copCar.barR.material as THREE.MeshBasicMaterial).color.set(flash ? "#ef4444" : "#7f1d1d");
+      (copCar.barB.material as THREE.MeshBasicMaterial).color.set(flash ? "#1e3a8a" : "#3b82f6");
+    }
     floodCone.visible = beatIdx <= 5;
     floodCone.position.x = beatIdx === 0 ? Math.sin(gt * 1.4) * 0.5 : 0;
     glowingEyes.visible = false;
@@ -743,58 +964,52 @@ function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
     shadowChar.root.scale.set(1, 1, 1);
 
     if (beatIdx === 0) {
-      poseChar(hero, -1.2, lerp(1.6, 2.6, u), 0.12, "worried", gt, 1, { walk: gt * 4, talk: true });
-      poseChar(npc, 1.8, -0.5, -0.2, "nervous", gt, 3, { shiver: true });
-      poseChar(cop, -2.8, -1.2, 0.7, "suspicious", gt, 2, { headYaw: Math.sin(gt * 2.5) * 0.25 });
+      poseChar(hero, -1.2, lerp(1.6, 2.5, u), 0.12, "worried", gt, 1, { walk: gt * 4, talk: true });
+      poseChar(npc, 1.7, -0.5, -0.2, "nervous", gt, 3, { shiver: true });
+      poseChar(cop, -2.7, -1.0, 0.7, "suspicious", gt, 2, { headYaw: Math.sin(gt * 2.5) * 0.25 });
       shadowChar.root.visible = true;
-      shadowChar.root.position.set(1.8, 0.04, 0.6);
+      shadowChar.root.position.set(1.7, 0.04, 0.6);
       shadowChar.root.rotation.x = -Math.PI / 2;
       shadowChar.root.scale.set(1, 1.3, 0.1);
-      camGlide(cam, lt, dur, [-0.4, 5.6, 12.6], [0.4, 5.1, 11.2], [0, 2.6, 0], [0, 2.6, 0.4]);
+      camGlide(cam, lt, dur, [-0.4, 5.4, 12.2], [0.3, 5.0, 10.8], [0, 3.6, -5.0], [0, 3.6, -4.0]);
     } else if (beatIdx === 1) {
       const wave = -1.2 - Math.abs(Math.sin(gt * 3)) * 1.3;
       const yaw = Math.sin(gt * 2.5) * 0.45;
       poseChar(npc, 0.4, 0.8, 0.2, "smile", gt, 3, { armR: wave, headYaw: yaw });
-      poseChar(hero, -2.2, 3.2, 0.15, "nervous", gt, 1);
-      poseChar(cop, -2.9, -0.8, 0.8, "neutral", gt, 2);
+      poseChar(hero, -2.1, 3.2, 0.15, "nervous", gt, 1);
+      poseChar(cop, -2.8, -0.8, 0.8, "neutral", gt, 2);
       shadowChar.root.visible = true;
       shadowChar.root.position.set(0.4, 0.04, 1.8);
       shadowChar.root.rotation.x = -Math.PI / 2;
       shadowChar.root.scale.set(1, 1.3, 0.1);
       shadowChar.armR.rotation.x = wave;
       shadowChar.head.rotation.y = yaw;
-      camGlide(cam, lt, dur, [2.2, 5.0, 11.2], [1.2, 4.6, 9.8], [0, 2.2, 0.8], [0.2, 2.4, 0.8]);
+      camGlide(cam, lt, dur, [2.0, 4.9, 11.0], [1.1, 4.6, 9.6], [0, 2.8, -2.0], [0.2, 2.8, -1.5]);
     } else if (beatIdx === 2) {
       const alarm = u > 0.3;
-      poseChar(npc, alarm ? lerp(2.4, 4.2, (u - 0.3) / 0.7) : 2.4, -1.2, 0.4, "shocked", gt, 3, {
-        headYaw: alarm ? -0.6 : lerp(0, -0.6, u / 0.3),
-        walk: alarm ? gt * 5 : 0,
-      });
-      poseChar(cop, alarm ? lerp(0.2, 2.4, (u - 0.3) / 0.7) : 0.2, -1.5, 1.1, "suspicious", gt, 2, { walk: alarm ? gt * 6 : 0 });
-      poseChar(hero, -2.2, 2.8, 0.2, "shocked", gt, 1, { shiver: alarm });
+      poseChar(npc, alarm ? lerp(2.2, 3.8, (u - 0.3) / 0.7) : 2.2, -1.2, 0.4, "shocked", gt, 3, { headYaw: alarm ? -0.6 : lerp(0, -0.6, u / 0.3), walk: alarm ? gt * 5 : 0 });
+      poseChar(cop, alarm ? lerp(0.2, 2.2, (u - 0.3) / 0.7) : 0.2, -1.5, 1.1, "suspicious", gt, 2, { walk: alarm ? gt * 6 : 0 });
+      poseChar(hero, -2.1, 2.8, 0.2, "shocked", gt, 1, { shiver: alarm });
       shadowChar.root.visible = true;
-      shadowChar.root.position.set(alarm ? lerp(2.4, 4.0, (u - 0.3) / 0.7) : 2.4, 0.04, -0.1);
+      shadowChar.root.position.set(alarm ? lerp(2.2, 3.7, (u - 0.3) / 0.7) : 2.2, 0.04, -0.1);
       shadowChar.root.rotation.x = -Math.PI / 2;
       shadowChar.root.scale.set(1, 1.3, 0.1);
       if (alarm && Math.floor(gt * 8) % 2 === 0) coneMat.color.set("#ef4444");
       else coneMat.color.set("#fde047");
-      camGlide(cam, lt, dur, [-0.8, 5.2, 11.6], [0.2, 4.8, 10.2], [0.6, 2.5, -0.5], [1.6, 2.6, -0.5], {
-        shakeAmp: 0.16,
-        shakeWindow: [dur * 0.28, dur * 0.5],
-      });
+      camGlide(cam, lt, dur, [-0.8, 5.2, 11.4], [0.2, 4.8, 10.0], [0.6, 2.8, -3.0], [1.4, 2.9, -3.0], { shakeAmp: 0.16, shakeWindow: [dur * 0.28, dur * 0.5] });
     } else if (beatIdx === 3) {
       coneMat.color.set("#fde047");
       poseChar(hero, -0.8, 0.6, 0.1, "shocked", gt, 1, { frozen: true });
-      poseChar(cop, -2.8, -0.8, 0.9, "shocked", gt, 2, { shiver: true });
+      poseChar(cop, -2.7, -0.8, 0.9, "shocked", gt, 2, { shiver: true });
       shadowChar.root.visible = true;
       shadowChar.root.position.set(1.0, 0.06, 2.2);
       shadowChar.root.rotation.x = -Math.PI / 2;
       shadowChar.root.scale.set(1, 1.3, 0.12);
       shadowChar.armR.rotation.set(-2.6, 0, -0.35 + Math.sin(gt * 9) * 0.45);
-      camGlide(cam, lt, dur, [3.0, 4.4, 9.6], [2.0, 3.8, 8.2], [0.2, 1.8, 1.4], [0.5, 1.3, 1.8]);
+      camGlide(cam, lt, dur, [2.8, 4.4, 9.6], [1.9, 3.8, 8.2], [0.2, 1.8, 1.0], [0.5, 1.3, 1.5]);
     } else if (beatIdx === 4) {
       poseChar(hero, -0.5, -1.6, 0.12, "shocked", gt, 1, { shiver: true });
-      poseChar(cop, -3.0, -2.5, 0.9, "shocked", gt, 2, { shiver: true });
+      poseChar(cop, -2.8, -2.5, 0.9, "shocked", gt, 2, { shiver: true });
       shadowChar.root.visible = true;
       glowingEyes.visible = u > 0.25;
       shadowChar.root.position.set(-0.3, 0.14, -1.0);
@@ -802,28 +1017,25 @@ function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
       shadowChar.root.rotation.set(-Math.PI / 2, Math.PI, 0);
       shadowChar.root.scale.set(1, 0.85, 0.28);
       shadowChar.head.rotation.set(0, Math.sin(gt * 3) * 0.18, 0);
-      camGlide(cam, lt, dur, [1.8, 7.2, 11.4], [1.2, 6.2, 9.6], [-0.3, 1.8, 0.8], [-0.3, 1.5, 1.2]);
+      camGlide(cam, lt, dur, [1.8, 7.0, 11.2], [1.2, 6.2, 9.4], [-0.3, 1.8, 0.8], [-0.3, 1.5, 1.2]);
     } else if (beatIdx === 5) {
       poseChar(hero, 0.4, lerp(-0.5, -3.2, u), 0.1, "nervous", gt, 1, { walk: gt * 6 });
-      poseChar(cop, -2.6, -0.5, 0.9, "nervous", gt, 2, { bow: lerp(0.1, 0.95, smooth(Math.min(1, u * 2))), shiver: true });
+      poseChar(cop, -2.5, -0.5, 0.9, "nervous", gt, 2, { bow: lerp(0.1, 0.95, smooth(Math.min(1, u * 2))), shiver: true });
       shadowChar.root.visible = false;
-      camGlide(cam, lt, dur, [2.0, 5.0, 10.4], [1.2, 4.6, 8.8], [-0.8, 2.8, -1.0], [0.0, 2.9, -2.2]);
+      camGlide(cam, lt, dur, [1.8, 5.0, 10.4], [1.1, 4.6, 8.8], [-0.8, 3.2, -3.0], [0.0, 3.3, -4.5]);
     } else if (beatIdx === 6) {
       poseChar(cop, -1.8, 0.5, 0.35, "shocked", gt, 2, { talk: true, armR: -1.6, shiver: true });
       radio.visible = true;
       poseChar(hero, 1.8, -3.0, u > 0.4 ? -2.2 : -0.5, "shocked", gt, 1);
       shadowChar.root.visible = false;
-      camGlide(cam, lt, dur, [-1.5, 4.7, 8.2], [-1.0, 4.4, 6.8], [-1.4, 3.8, 0.2], [-1.6, 4.0, 0.3]);
+      camGlide(cam, lt, dur, [-1.4, 4.7, 8.4], [-1.0, 4.4, 7.0], [-1.4, 3.8, -1.0], [-1.6, 4.0, -1.0]);
     } else {
       poseChar(hero, -1.3, 2.6, Math.PI * 0.9, "shocked", gt, 1, { shiver: true });
       shadowChar.root.visible = true;
       glowingEyes.visible = true;
-      poseChar(shadowChar, 0.6, lerp(-7.5, -5.5, u), 0, "neutral", gt, 4, {
-        walk: gt * 3.5,
-        armR: -2.2 + Math.sin(gt * 8) * 0.4,
-      });
-      poseChar(cop, -3.6, 0.5, 0.6, "nervous", gt, 2);
-      camGlide(cam, lt, dur, [1.8, 4.6, 10.2], [1.0, 4.2, 8.6], [-0.6, 2.4, 0], [0.2, 2.6, -5.0]);
+      poseChar(shadowChar, 0.6, lerp(-7.5, -5.5, u), 0, "neutral", gt, 4, { walk: gt * 3.5, armR: -2.2 + Math.sin(gt * 8) * 0.4 });
+      poseChar(cop, -3.2, 0.5, 0.6, "nervous", gt, 2);
+      camGlide(cam, lt, dur, [1.6, 4.6, 10.0], [1.0, 4.2, 8.6], [-0.4, 2.8, -3.0], [0.2, 3.0, -8.0]);
     }
   };
 }
@@ -831,13 +1043,53 @@ function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: 
 function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
   const g = new THREE.Group();
   scene.add(g);
-  const floor = box(g, 90, 0.4, 90, "#cbd5e1", 0, -0.2, 0, false);
-  const road = box(g, 14, 0.44, 90, "#64748b", 0, -0.18, 0, false);
 
-  const bL = makeBuilding(g, -13, -8, 8, 9, 7, "#fef08a", "#ca8a04", 0.12);
-  const bR = makeBuilding(g, 13, -8, 8, 9, 7, "#bfdbfe", "#2563eb", -0.12);
-  const defectiveHouse = makeBuilding(g, 11, -1, 7, 7, 6, "#94a3b8", "#334155", -0.35, "DEFECTIVE");
+  const city = buildLivingStreet(g, {
+    ground: "#cbd5e1",
+    road: "#475569",
+    sidewalk: "#e2e8f0",
+    line: "#facc15",
+    walls: ["#fef08a", "#bfdbfe", "#fde68a", "#e9d5ff"],
+    roofs: ["#ca8a04", "#2563eb", "#d97706", "#7c3aed"],
+    awnings: ["#eab308", "#3b82f6", "#f59e0b", "#8b5cf6"],
+    winColor: "#e0f2fe",
+    lampBulb: "#fef08a",
+    treeLeaf: "#22c55e",
+    labelsL: ["LUXURY VIP", "BANK", "GOLD SHOP", "PENTHOUSE"],
+    labelsR: ["MARKET", "WAREHOUSE", "PAWNSHOP", "BLOCK 4"],
+    carColor: "#eab308",
+  });
+
+  // VIP red carpet strip & DEFECTIVE house
+  const vipCarpet = box(city.street, 2.8, 0.46, 36, "#dc2626", -2.2, -0.17, -6, false);
+  const defectiveHouse = makeBuilding(g, 6.2, -1.5, 6.8, 7.5, 6.4, "#94a3b8", "#334155", -0.5, { label: "DEFECTIVE", awning: "#facc15" });
   const ledger = makeBoardSign(g, "AUCTION LEDGER\nPAID IN FULL", "#fef3c7", INK, 4.2, 2.4, 0, 3.4, -2.0, 0);
+
+  // Enclosed shadowy warehouse corridor (Beat 5)
+  const warehouseGroup = new THREE.Group();
+  g.add(warehouseGroup);
+  box(warehouseGroup, 14, 0.4, 26, "#1e293b", 0, -0.2, -4, false);
+  box(warehouseGroup, 1.0, 9.0, 26, "#334155", -4.8, 4.5, -4);
+  box(warehouseGroup, 1.0, 9.0, 26, "#334155", 4.8, 4.5, -4);
+  box(warehouseGroup, 12, 9.0, 1.0, "#1e293b", 0, 4.5, -16);
+  for (const sz of [-1, -6, -11]) {
+    box(warehouseGroup, 1.6, 6.0, 3.4, "#475569", -3.4, 3.0, sz);
+    box(warehouseGroup, 1.6, 6.0, 3.4, "#475569", 3.4, 3.0, sz);
+  }
+
+  // Enclosed bedroom interior (Beats 7-8)
+  const roomGroup = new THREE.Group();
+  g.add(roomGroup);
+  box(roomGroup, 12, 0.4, 14, "#1e1b18", 0, -0.2, 1.5, false); // floor
+  box(roomGroup, 1.0, 8.5, 14, "#334155", -4.6, 4.25, 1.5); // left wall
+  box(roomGroup, 1.0, 8.5, 14, "#334155", 4.6, 4.25, 1.5); // right wall
+  box(roomGroup, 10, 3.2, 0.8, "#1e293b", 0, 1.6, -2.8); // back wall bottom
+  box(roomGroup, 10, 2.2, 0.8, "#1e293b", 0, 7.4, -2.8); // back wall top
+  box(roomGroup, 3.2, 3.2, 0.8, "#1e293b", -3.2, 4.7, -2.8); // window left pier
+  box(roomGroup, 3.2, 3.2, 0.8, "#1e293b", 3.2, 4.7, -2.8); // window right pier
+  box(roomGroup, 3.0, 1.4, 4.4, "#1d4ed8", -2.5, 0.7, 0.4); // bed
+  box(roomGroup, 1.8, 4.8, 0.4, "#7c2d12", 2.8, 2.4, -2.2); // front door
+
   const phone = makeBoardSign(g, "BUYER:\nSECTOR-0\nSPARE PARTS", "#0f172a", "#f87171", 3.4, 5.2, 1.8, 3.8, 2.2, -0.25);
 
   const hero = new Char({ skin: "#f5c9a6", shirt: "#38bdf8", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "messy" }, 0);
@@ -869,17 +1121,18 @@ function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THR
       hemi,
       sun,
       isEnd ? "#070912" : beatIdx === 4 ? "#141824" : "#7ec8f8",
-      isEnd ? "#334155" : "#e0f2fe",
+      isEnd ? "#475569" : "#e0f2fe",
       "#1e293b",
-      isEnd ? 0.45 : 0.95,
+      isEnd ? 0.65 : 0.95,
       isEnd ? "#93c5fd" : "#fffbeb",
-      isEnd ? 0.65 : 1.5
+      isEnd ? 0.85 : 1.5
     );
-    (floor.material as THREE.MeshToonMaterial).color.set(isEnd ? "#1e293b" : "#cbd5e1");
-    (road.material as THREE.MeshToonMaterial).color.set(isEnd ? "#0f172a" : "#64748b");
-    bL.visible = beatIdx <= 5;
-    bR.visible = beatIdx <= 5;
+    city.street.visible = beatIdx !== 4 && !isEnd;
+    city.tick(gt, { carEnabled: city.street.visible });
+    vipCarpet.visible = beatIdx <= 3;
     defectiveHouse.visible = beatIdx === 2;
+    warehouseGroup.visible = beatIdx === 4;
+    roomGroup.visible = isEnd;
     ledger.visible = beatIdx === 5;
     phone.visible = beatIdx === 6;
     laserGate.visible = beatIdx === 1;
@@ -891,22 +1144,22 @@ function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THR
       const hz = lerp(1.0, 2.4, u);
       poseChar(hero, 0, hz, 0.05, "neutral", gt, 1, { walk: gt * 5, talk: true });
       poseChar(vip, -2.2, lerp(-2.5, -0.6, u), 0.3, "smug", gt, 2, { walk: gt * 5 });
-      poseChar(lowNpc, 2.7, lerp(-0.5, -2.4, u), Math.PI - 0.3, "worried", gt, 3, { walk: gt * 4 });
+      poseChar(lowNpc, 2.6, lerp(-0.5, -2.4, u), Math.PI - 0.3, "worried", gt, 3, { walk: gt * 4 });
       poseChar(suitNpc, -1.4, -5.0, 0.2, "neutral", gt, 4);
       if (Math.floor(gt * 4) % 4 !== 0) bobBadge(tagSold, 0, 6.2, hz, gt, lt, 0);
       bobBadge(tag9m, -2.2, 6.1, lerp(-2.5, -0.6, u), gt, lt, 1);
-      bobBadge(tag450, 2.7, 6.1, lerp(-0.5, -2.4, u), gt, lt, 2);
-      camGlide(cam, lt, dur, [-0.5, 5.6, 12.8], [0.4, 5.1, 11.2], [0, 3.4, -0.5], [0, 3.5, 0.4]);
+      bobBadge(tag450, 2.6, 6.1, lerp(-0.5, -2.4, u), gt, lt, 2);
+      camGlide(cam, lt, dur, [-0.5, 5.5, 12.6], [0.4, 5.1, 11.2], [0, 3.8, -6.0], [0, 3.8, -5.0]);
     } else if (beatIdx === 1) {
-      const vx = lerp(-3.2, -1.4, u);
+      const vx = lerp(-3.0, -1.4, u);
       poseChar(vip, vx, 0.5, 0.3, "proud", gt, 2, { walk: gt * 5.5 });
       poseChar(lowNpc, 2.1, 0.8, -0.2, "worried", gt, 3, { shiver: true });
-      poseChar(suitNpc, 2.8, -2.0, -0.3, "suspicious", gt, 4, { armL: -1.4 });
-      poseChar(hero, -3.4, -4.5, 0.4, "neutral", gt, 1);
+      poseChar(suitNpc, 2.7, -2.0, -0.3, "suspicious", gt, 4, { armL: -1.4 });
+      poseChar(hero, -3.2, -4.5, 0.4, "neutral", gt, 1);
       laserGate.position.y = 2.6 + Math.sin(gt * 18) * 0.05;
       bobBadge(tag9m, vx, 6.1, 0.5, gt, lt, 1);
       bobBadge(tag450, 2.1, 6.1, 0.8, gt, lt, 2);
-      camGlide(cam, lt, dur, [-0.6, 5.4, 12.4], [0.5, 5.0, 11.0], [0, 3.3, -0.5], [0.4, 3.3, -0.5]);
+      camGlide(cam, lt, dur, [-0.6, 5.4, 12.4], [0.5, 5.0, 11.0], [0, 3.5, -5.0], [0.3, 3.5, -4.0]);
     } else if (beatIdx === 2) {
       const fell = u > 0.35;
       poseChar(lowNpc, 1.2, 1.2, 0.2, "shocked", gt, 3, { kneel: fell, armL: fell ? -1.6 : 0, armR: fell ? -1.6 : 0, shiver: fell });
@@ -916,34 +1169,31 @@ function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THR
       if (fell) bobBadge(tag0, 1.2, 5.2, 1.2, gt, lt - dur * 0.35, 1);
       else bobBadge(tag450, 1.2, 6.1, 1.2, gt, lt, 1);
       bobBadge(tagSold, -2.4, 6.1, 1.6, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.8, 5.2, 11.8], [0.0, 4.8, 10.4], [1.4, 3.2, 0.2], [2.4, 3.2, 0.2], {
-        shakeAmp: 0.16,
-        shakeWindow: [dur * 0.33, dur * 0.5],
-      });
+      camGlide(cam, lt, dur, [0.4, 5.2, 11.8], [-0.2, 4.8, 10.4], [1.4, 3.4, -2.0], [2.2, 3.4, -2.0], { shakeAmp: 0.16, shakeWindow: [dur * 0.33, dur * 0.5] });
     } else if (beatIdx === 3) {
       poseChar(hero, 0, 2.0, 0.05, "worried", gt, 1, { headYaw: Math.sin(gt * 2) * 0.2 });
-      poseChar(vip, lerp(-2.4, -3.2, u), -0.6, 0.6, "suspicious", gt, 2, { walk: gt * 3.5 });
-      poseChar(lowNpc, lerp(2.4, 3.2, u), -0.6, -0.6, "shocked", gt, 3, { walk: gt * 3.5 });
+      poseChar(vip, lerp(-2.2, -2.9, u), -0.6, 0.6, "suspicious", gt, 2, { walk: gt * 3.5 });
+      poseChar(lowNpc, lerp(2.2, 2.9, u), -0.6, -0.6, "shocked", gt, 3, { walk: gt * 3.5 });
       poseChar(suitNpc, 0, -4.2, 0, "nervous", gt, 4);
       if (Math.floor(gt * 5) % 3 !== 0) bobBadge(tagSold, 0, 6.1, 2.0, gt, lt, 0);
-      bobBadge(tag9m, lerp(-2.4, -3.2, u), 6.1, -0.6, gt, lt, 1);
-      bobBadge(tag450, lerp(2.4, 3.2, u), 6.1, -0.6, gt, lt, 2);
-      camGlide(cam, lt, dur, [0, 5.0, 11.8], [0, 4.5, 9.4], [0, 3.5, 0.8], [0, 3.8, 1.2]);
+      bobBadge(tag9m, lerp(-2.2, -2.9, u), 6.1, -0.6, gt, lt, 1);
+      bobBadge(tag450, lerp(2.2, 2.9, u), 6.1, -0.6, gt, lt, 2);
+      camGlide(cam, lt, dur, [0, 5.0, 11.8], [0, 4.5, 9.4], [0, 3.6, -3.0], [0, 3.8, -2.0]);
     } else if (beatIdx === 4) {
-      const stepZ = lerp(3.4, 1.2, u);
-      poseChar(hero, -1.8, stepZ, 0.2, "suspicious", gt, 1, { walk: gt * 4.5, bow: 0.22 });
-      poseChar(suitNpc, 1.2, lerp(-2.2, -5.0, u), 0.1, "neutral", gt, 4, { walk: gt * 4.5 });
+      const stepZ = lerp(3.4, 1.0, u);
+      poseChar(hero, -1.6, stepZ, 0.2, "suspicious", gt, 1, { walk: gt * 4.5, bow: 0.22 });
+      poseChar(suitNpc, 1.1, lerp(-2.2, -5.0, u), 0.1, "neutral", gt, 4, { walk: gt * 4.5 });
       vip.root.visible = false;
       lowNpc.root.visible = false;
-      bobBadge(tagSold, -1.8, 6.1, stepZ, gt, lt, 0);
-      camGlide(cam, lt, dur, [-4.2, 4.8, 10.6], [-3.2, 4.4, 8.8], [-0.4, 3.0, -0.5], [-0.4, 3.0, -2.0]);
+      bobBadge(tagSold, -1.6, 6.1, stepZ, gt, lt, 0);
+      camGlide(cam, lt, dur, [-2.6, 4.8, 9.6], [-2.0, 4.4, 8.0], [-0.4, 3.2, -4.0], [-0.4, 3.2, -6.0]);
     } else if (beatIdx === 5) {
       poseChar(hero, 0, 1.5, 0.1, "grin", gt, 1, { armR: -1.3, jump: u > 0.35, talk: true });
       vip.root.visible = false;
       lowNpc.root.visible = false;
       suitNpc.root.visible = false;
       bobBadge(tagSold, 0, 6.2, 1.5, gt, lt, 0);
-      camGlide(cam, lt, dur, [-0.5, 4.8, 10.4], [0.4, 4.4, 8.8], [0, 3.6, 0.5], [0, 3.6, 0.2]);
+      camGlide(cam, lt, dur, [-0.5, 4.8, 10.4], [0.4, 4.4, 8.8], [0, 3.6, -3.0], [0, 3.6, -3.0]);
     } else if (beatIdx === 6) {
       poseChar(hero, -1.5, 1.6, 0.35, "shocked", gt, 1, { shiver: true });
       vip.root.visible = false;
@@ -951,18 +1201,15 @@ function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THR
       suitNpc.root.visible = false;
       phone.position.set(1.8, 3.8 + Math.sin(gt * 40) * 0.04, 2.2);
       bobBadge(tagSold, -1.5, 6.1, 1.6, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.0, 4.6, 10.6], [0.5, 4.2, 8.4], [0.2, 3.6, 1.8], [0.6, 3.8, 1.9]);
+      camGlide(cam, lt, dur, [0.0, 4.6, 8.2], [0.5, 4.2, 7.0], [0.2, 3.6, 0.5], [0.6, 3.8, 0.5]);
     } else {
       poseChar(hero, 0, 1.8, 0.05, "shocked", gt, 1, { armL: -1.45, armR: -1.45, shiver: true });
       vip.root.visible = false;
       lowNpc.root.visible = false;
       suitNpc.root.visible = false;
-      headlights.position.set(lerp(-6.5, -2.5, u), 3.2, Math.sin(gt * 2.5) * 0.6);
+      headlights.position.set(lerp(-4.0, -1.5, u), 3.2, Math.sin(gt * 2.5) * 0.4);
       if (Math.floor(gt * 6) % 2 === 0) bobBadge(tagDeliv, 0, 6.2, 1.8, gt, lt, 0);
-      camGlide(cam, lt, dur, [0.5, 4.8, 10.8], [0.1, 4.4, 9.0], [0, 3.8, 1.6], [0, 4.0, 1.6], {
-        shakeAmp: 0.28,
-        shakeWindow: [dur * 0.4, dur * 0.85],
-      });
+      camGlide(cam, lt, dur, [0.4, 4.8, 8.2], [0.1, 4.4, 7.2], [0, 3.8, 0.0], [0, 4.0, -1.5], { shakeAmp: 0.28, shakeWindow: [dur * 0.4, dur * 0.85] });
     }
   };
 }
@@ -972,7 +1219,11 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createStudioDirector(slug: string, story: StoryData, timing: TimingData, scene: THREE.Scene): StudioDirector {
+export function createStudioDirector(slug: string, story: StoryData, timing: TimingData, scene: THREE.Scene, camera?: THREE.PerspectiveCamera): StudioDirector {
+  if (camera) {
+    camera.fov = 58;
+    camera.updateProjectionMatrix();
+  }
   const hemi = new THREE.HemisphereLight("#ffffff", "#334155", 0.9);
   const sun = new THREE.DirectionalLight("#fff7ed", 1.4);
   sun.castShadow = true;
@@ -1010,10 +1261,14 @@ export function createStudioDirector(slug: string, story: StoryData, timing: Tim
   }
 
   return {
-    update(t: number, camera: THREE.PerspectiveCamera) {
+    update(t: number, cam: THREE.PerspectiveCamera) {
+      if (cam.fov !== 58) {
+        cam.fov = 58;
+        cam.updateProjectionMatrix();
+      }
       const { idx, line, dur } = findBeat(t);
       const lt = line ? Math.max(0, t - line.start) : 0;
-      runWorld(idx, lt, dur, t, camera);
+      runWorld(idx, lt, dur, t, cam);
     },
     overlay(ctx: CanvasRenderingContext2D, t: number, W: number, H: number) {
       const { idx, line, beat } = findBeat(t);

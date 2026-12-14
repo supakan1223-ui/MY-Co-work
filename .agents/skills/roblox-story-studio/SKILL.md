@@ -19,14 +19,9 @@ A single cross-platform pipeline fusing viral rule-story directing, Thai TTS + S
    node scripts/gen-thai-voice.mjs --story stories/<slug>/story.json --voice th-TH-NiwatNeural --rate +10% --tempo 1.0
    ```
 
-3. **Phase 3 — HTML-Preview-First Gate (MANDATORY)**
-   Never run a full-length video render without user approval of a preview first.
-   - Render keyframe stills (or a 5s sample clip) for `<slug>`.
-   - Generate the review page:
-     ```bash
-     node scripts/build-preview-html.mjs --story stories/<slug>
-     ```
-   - Inspect keyframe images visually, present `stories/<slug>/preview.html` to the user, and wait for approval or edits.
+3. **Phase 3 — Direct Render (or Optional HTML Preview)**
+   Skip `preview.html` and keyframe-still approval gates by default unless the user explicitly asks for a preview.
+   - Build the animated 3D scene (`npm run build:reels` if using #3) and proceed straight to rendering (or commit & `git push` lightweight assets so the user can render directly on PC).
 
 4. **Phase 4 — Cross-Platform Render & Visual QA**
    Read [references/cross-platform-render.md](references/cross-platform-render.md). Detect the active machine (`pc` vs `termux`) and run the selected engine's renderer with per-frame resumable saves, then verify output duration, resolution, and frame content via `ffprobe` + contact sheet inspection before reporting completion.
@@ -43,6 +38,6 @@ Default primary engine is **#3 (`roblox-reels`)** unless the user requests reali
 
 ## Phone (Termux) ↔ PC (Antigravity IDE) Git Co-Work
 
-- **Draft & Preview on Phone (Termux):** Write `stories/<slug>/story.json`, generate `voice/`, render keyframe stills + `preview.html`, review, then commit lightweight assets (`story.json`, `voice/voice.mp3`, `voice/timing.json`, `stills/`, `preview.html`) and `git push`.
+- **Draft & Sync on Phone (Termux):** Write `stories/<slug>/story.json`, generate `voice/`, update animated 3D scene code, then commit lightweight assets (`story.json`, `voice/voice.mp3`, `voice/timing.json`, scene code) and `git push` (skip `preview.html` unless requested).
 - **Fast Render on PC (Antigravity IDE):** `git pull`, verify `node scripts/detect-platform.mjs` shows `profile: "pc"`, render full 1080×1920 @ 30fps native WebGL (`npm run build:reels` if using #3), inspect contact sheet, and deliver MP4.
 - **Never commit** `node_modules/`, `**/out/`, raw frame dumps, or `.mp4` binaries to Git.

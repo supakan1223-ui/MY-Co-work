@@ -11,7 +11,7 @@ Updated: 2026-12-14
 - Summary: สกิลหลักแบบรวมร่างสำหรับทำคลิปสั้นแนวตั้ง 9:16 ("ในเมืองนี้..." / "In this town...") ครบวงจร:
   1) เขียนบทไวรัล (hook -> escalation -> "...except me" -> twist ending)
   2) สร้างเสียงพากย์ไทยคมชัดผ่าน `node scripts/gen-thai-voice.mjs --rate +10% --tempo 1.0` + ซับไทเทิลฟอนต์ Kanit
-  3) บังคับกฎ HTML-Preview-First (เรนเดอร์ภาพนิ่ง/ตัวอย่าง + `stories/<slug>/preview.html` ให้ผู้ใช้ตรวจอนุมัติก่อนเรนเดอร์เต็ม)
+  3) ข้ามขั้น `preview.html` เป็นค่าเริ่มต้น (Direct-to-Render) ยกเว้นผู้ใช้ขอให้ทำพรีวิวก่อน
   4) เรนเดอร์ข้ามเครื่อง Termux ↔ PC โดยใช้ `scripts/detect-platform.mjs` เลือกเอนจินใน `engines/`
 
 [2] roblox-reels  (Engine #3 — Default Primary Engine)
@@ -46,4 +46,4 @@ When writing a `SCRIPT_<name>.txt` (or Google Doc) for Termux CLI to execute:
   - Story Slug: e.g., `town-no-mirrors`
   - Voice: e.g., `th-TH-NiwatNeural` (Thai) or `th-TH-PremwadeeNeural`
   - Visual Mood / Camera / Key Props: brief notes per beat
-- Note: Termux CLI always enforces **HTML-Preview-First** (generates Thai voice + stills + `stories/<slug>/preview.html` for user approval before full MP4 render) and reports status back via `bridge/outbox/CLI_STATUS.txt`.
+- Note: Termux CLI skips `preview.html` by default and prepares animated scenes + Thai voice directly for immediate render (or PC render via `git push`), reporting status back via `bridge/outbox/CLI_STATUS.txt`.
