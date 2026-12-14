@@ -15,7 +15,7 @@
 1. สร้าง **Private Repository** เปล่าบน GitHub (เช่นชื่อ `roblox-story-studio` — ไม่ต้องติ๊ก README / .gitignore)
 2. ในโฟลเดอร์ `roblox-story-studio` รันคำสั่ง:
    ```bash
-   git remote add origin https://github.com/<USERNAME>/roblox-story-studio.git
+   git remote add origin https://github.com/supakan1223-ui/MY-Co-work.git
    git push -u origin main
    ```
 
@@ -25,8 +25,8 @@
 
 1. โคลน Repo แล้วเปิดใน Antigravity IDE:
    ```bash
-   git clone https://github.com/<USERNAME>/roblox-story-studio.git
-   cd roblox-story-studio
+   git clone https://github.com/supakan1223-ui/MY-Co-work.git
+   cd MY-Co-work
    ```
 2. ติดตั้ง Dependencies:
    - Node.js 20+:
