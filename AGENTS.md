@@ -1,0 +1,11 @@
+# Roblox Story Studio — Workspace Rules
+
+Always follow these workspace conventions on both **PC Antigravity IDE** and **Android Termux (`agy` CLI)**:
+
+1. **Use the Fused Skill:** Activate `roblox-story-studio` (`.agents/skills/roblox-story-studio/SKILL.md`) for all Roblox story scripting, voiceover, HTML preview, and rendering tasks.
+2. **HTML-Preview-First Rule:** NEVER start a full-length video render until you generate keyframe stills (or a 5s sample) + `stories/<slug>/preview.html` via `node scripts/build-preview-html.mjs` and get explicit user approval.
+3. **Articulate Thai Voice:** Always generate Thai voiceovers via `node scripts/gen-thai-voice.mjs` with `--rate +10% --tempo 1.0` (clear pronunciation; never stack speed multipliers via FFmpeg `atempo`). Keep Thai font `Kanit` (`assets/fonts/`) and Unicode token regexes intact.
+4. **Cross-Platform Rendering:** Always rely on `scripts/detect-platform.mjs` (`--profile auto`) so Termux uses `llvmpipe` safe flags and PC uses native hardware WebGL + multi-core speeds.
+5. **Keep Git Clean & Lightweight:**
+   - **Commit:** `story.json`, custom scene code, `voice/voice.mp3`, `voice/timing.json`, `stills/*.jpg`, `preview.html`, scripts, and docs.
+   - **Never commit:** `node_modules/`, `**/out/`, raw frame JPG dumps, `bundle.js`, or `.mp4` video renders.

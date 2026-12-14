@@ -1,0 +1,11 @@
+node_modules/
+**/node_modules/
+**/out/
+**/*.part
+**/*.log
+**/voice/cache/
+engines/roblox-reels/bundle.js
+**/*.mp4
+**/*.mov
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+{
+  "name": "roblox-story-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check-platform": "node scripts/detect-platform.mjs",
+    "install-skill": "node scripts/install-global-skill.mjs",
+    "build:reels": "esbuild engines/roblox-reels/entry.ts --bundle --outfile=engines/roblox-reels/bundle.js --format=iife",
+    "test": "node --test engines/roblox-shorts/tests/thai_text.test.mjs engines/roblox-shorts/tests/safe_render.test.mjs && node scripts/build-preview-html.mjs --self-test"
+  },
+  "dependencies": {
+    "esbuild": "^0.25.0",
+    "puppeteer": "^25.16.0",
+    "three": "^0.187.0"
+  }
+}
