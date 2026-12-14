@@ -1,0 +1,49 @@
+# CLI_SKILLS — Available Animation Skills & Studio Engines (Termux + PC)
+Repo: roblox-story-studio
+Updated: 2026-12-14
+
+========================================================================
+1. ANIMATION SKILLS INSTALLED ON THIS MACHINE
+========================================================================
+
+[1] roblox-story-studio  (Primary Orchestrator / Fused Skill)
+- Location: .agents/skills/roblox-story-studio/SKILL.md (and ~/.gemini/config/skills/roblox-story-studio/)
+- Summary: สกิลหลักแบบรวมร่างสำหรับทำคลิปสั้นแนวตั้ง 9:16 ("ในเมืองนี้..." / "In this town...") ครบวงจร:
+  1) เขียนบทไวรัล (hook -> escalation -> "...except me" -> twist ending)
+  2) สร้างเสียงพากย์ไทยคมชัดผ่าน `node scripts/gen-thai-voice.mjs --rate +10% --tempo 1.0` + ซับไทเทิลฟอนต์ Kanit
+  3) บังคับกฎ HTML-Preview-First (เรนเดอร์ภาพนิ่ง/ตัวอย่าง + `stories/<slug>/preview.html` ให้ผู้ใช้ตรวจอนุมัติก่อนเรนเดอร์เต็ม)
+  4) เรนเดอร์ข้ามเครื่อง Termux ↔ PC โดยใช้ `scripts/detect-platform.mjs` เลือกเอนจินใน `engines/`
+
+[2] roblox-reels  (Engine #3 — Default Primary Engine)
+- Location: ~/.gemini/config/skills/roblox-reels/SKILL.md  | Engine: engines/roblox-reels/
+- Summary: เรนเดอร์วิดีโอ 9:16 ความยาว 30-60 วินาทีด้วย Three.js ภายใน Remotion (ไม่ต้องใช้ Roblox Studio หรือ AI video generator)
+  - จุดเด่น: Toon shading + เส้นขอบหมึกดำ (ink outlines), หน้าวาด 2D แสดงอารมณ์, สติกเกอร์คอมิก, กล้องลื่นไหล (glide cameras), เสียงสังเคราะห์/SFX และซับ Shorts-safe (ฝังในคลิป + แยก green-screen/alpha)
+  - เหมาะกับ: คลิปเรื่องเล่ากฎประหลาด / สไตล์การ์ตูนลายเส้นชัด อ่านง่าย สีสด
+
+[3] roblox-shorts-skill-suite  (Engine #1 — 3D Shadows & Lip-Sync)
+- Location: ~/.gemini/config/skills/roblox-shorts-skill-suite/SKILL.md  | Engine: engines/roblox-shorts/
+- Summary: ชุดเครื่องมือสร้างคลิปสั้น 3D สไตล์ Roblox แบบเป็นขั้นตอนพร้อมจุดพักอนุมัติ (storyboard -> script -> voice -> plan -> stills -> render)
+  - จุดเด่น: โลก 3D พร้อมเงาจริง, โมเดล Polyfork, ระบบลิปซิงค์ (lip-sync), รองรับเสียง Kokoro TTS / Google AI Studio / เสียงพากย์ไทยของสตูดิโอ
+  - เหมาะกับ: งาน 3D ที่ต้องการมิติแสงเงาจริงจังและการขยับปาก/สีหน้าตัวละคร
+
+[4] roblox-style-video  (Engine #2 — Offline R6/R15 Rasterizer & AI Prompt Compiler)
+- Location: ~/.gemini/config/skills/roblox-style-video/SKILL.md  | Engine: engines/roblox-style-video/
+- Summary: เอนจิน Node.js R6/R15 Software Rasterizer แบบออฟไลน์ (ไม่ใช้ Chromium/WebGL) + คอมไพเลอร์สร้าง Prompt สำหรับ AI Video
+  - จุดเด่น: สร้างไฟล์ .mp4 / .gif animatic, แผ่น 3-view character turnaround (.png), และ multi-shot storyboard (.png) ได้ทันทีบนเครื่อง รวมถึงสร้าง Prompt สำหรับ Kling, Seedance/Jimeng, Hailuo MiniMax, Wan, Sora, Runway พร้อมตัวเช็ก anti-drift ล็อกสัดส่วน Roblox (2x2x1 torso, 1x2x1 limbs ไม่มีนิ้วมือคน/ไม่มีปุ่มเลโก้/ไม่เป็น Minecraft)
+  - เหมาะกับ: งานพรีวิวจังหวะเร็ว (animatic), สตอรีบอร์ด, คุมหน้าตาตัวละคร หรือส่งต่อ AI Video generator
+
+[5] roblox-in-this-town  (Viral Director & Cinematography Companion)
+- Location: ~/.gemini/config/skills/roblox-in-this-town/SKILL.md
+- Summary: คู่มือกำกับภาพและจังหวะไวรัลสำหรับคลิปสั้น "In this town, ..." (บน Termux ใช้เป็น Viral Director คู่กับ 3 เอนจินด้านบน)
+  - จุดเด่น: สูตรการเล่าเรื่องที่ผ่านการวัดผล, การจัดวางสถานที่และตัวละครประกอบฉาก (places full of their people), มุมกล้องแบบ player camera (wide lens เหนือศีรษะ), การซิงก์เหตุการณ์ตามคำพูด และการตรวจ QA เฟรมแรกๆ ไม่ให้กล้องจมกำแพงหรือตัวละครหันหลัง
+
+========================================================================
+2. RECOMMENDED `CLI Directive` FORMAT FOR GEMINI SCRIPTS (`SCRIPT_*.txt`)
+========================================================================
+When writing a `SCRIPT_<name>.txt` (or Google Doc) for Termux CLI to execute:
+- Include a `CLI Directive:` section specifying:
+  - Skill / Engine: (e.g., `roblox-story-studio` + `roblox-reels` / `roblox-shorts` / `roblox-style-video`, or leave "auto" to let CLI pick)
+  - Story Slug: e.g., `town-no-mirrors`
+  - Voice: e.g., `th-TH-NiwatNeural` (Thai) or `th-TH-PremwadeeNeural`
+  - Visual Mood / Camera / Key Props: brief notes per beat
+- Note: Termux CLI always enforces **HTML-Preview-First** (generates Thai voice + stills + `stories/<slug>/preview.html` for user approval before full MP4 render) and reports status back via `bridge/outbox/CLI_STATUS.txt`.

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HTML Preview — เมืองสแกนรอยยิ้ม (Smile Meter)</title>
+<style>
+  :root { --bg:#0c0f17; --card:#151a26; --border:#262e42; --text:#eef2ff; --muted:#98a2b8; --accent:#ffd21f; --pink:#ff5fb0; --blue:#39a7ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px 14px 48px; background:radial-gradient(circle at top,#171e30 0%,var(--bg) 55%); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",sans-serif; line-height:1.55; }
+  .wrap { max-width:1080px; margin:0 auto; display:grid; gap:16px; }
+  .card { background:var(--card); border:1.5px solid var(--border); border-radius:16px; padding:16px 18px; }
+  h1 { margin:0 0 6px; font-size:clamp(20px,4vw,28px); }
+  h2 { margin:0 0 10px; font-size:17px; color:var(--accent); }
+  .meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .badge { display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:rgba(57,167,255,0.16); color:var(--blue); }
+  .badge.pink { background:rgba(255,95,176,0.16); color:var(--pink); }
+  .muted { color:var(--muted); font-size:13px; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; white-space:nowrap; }
+  .audio-box { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+  audio { width:100%; max-width:460px; }
+  .video-wrap { max-width:340px; aspect-ratio:9/16; background:#05070c; border-radius:12px; overflow:hidden; margin-bottom:12px; }
+  video { width:100%; height:100%; object-fit:contain; }
+  .stills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .still-card { margin:0; background:#0e121b; border:1px solid var(--border); border-radius:12px; overflow:hidden; text-align:center; }
+  .still-card img { width:100%; aspect-ratio:9/16; object-fit:cover; display:block; }
+  .still-card figcaption { padding:6px; font-size:12px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; }
+  ul { margin:6px 0 0; padding-left:20px; }
+  code { background:#0b0e16; padding:2px 6px; border-radius:6px; font-size:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="meta">
+      <span class="badge pink">HTML Preview Gate</span>
+      <span class="badge">roblox-reels</span>
+      <span class="badge">pastel-dystopian-twist</span>
+      <span class="badge">~67.6s (8 beats)</span>
+    </div>
+    <h1 style="margin-top:10px;">เมืองสแกนรอยยิ้ม (Smile Meter)</h1>
+    <p><strong>กฎของเมือง:</strong> ทุกมุมถนนมีกล้องสแกนหน้า ถ้าใครหยุดยิ้มเกิน 3 วินาที หุ่นยนต์เทศบาลจะพาเข้าห้องปรับทัศนคติทันที</p>
+  </header>
+
+  <section class="card">
+    <h2>1. ปมเรื่อง &amp; จุดหักมุม (Planted Details &amp; Twist)</h2>
+    <ul><li>เพื่อนร่วมงานทำกาแฟหกแล้วหน้าบึ้ง ออกมาจาก UPGRADE ROOM ด้วยรอยยิ้มแข็งค้างไม่กะพริบตา</li><li>ตัวเอกจงใจหยุดยิ้มกลางจัตุรัส แต่ระบบกลับขึ้น CREATOR VERIFIED และหุ่นยนต์โค้งคำนับ</li><li>ในกระเป๋าเป้มีสมุดแปลนหุ่นยนต์เก่าที่มีลายเซ็นของตัวเอกเอง</li></ul>
+    <p style="margin-top:10px;"><strong>หักมุม:</strong> ตัวเอกคือผู้สร้างระบบที่ลบความจำตัวเอง และรอยยิ้มที่คนทั้งเมืองถูกบังคับให้ยิ้มคือก๊อปปี้มาจากรูปตอนเด็กของตัวเอกเอง</p>
+  </section>
+
+  <section class="card">
+    <h2>2. เสียงพากย์ &amp; ภาพตัวอย่าง (Visual + Voice Check)</h2>
+    <div class="audio-box"><span class="label">เสียงพากย์ไทย (Voiceover):</span><audio controls src="voice/voice.mp3"></audio></div>
+    <div style="margin-top:14px;"><div class="stills-grid"><figure class="still-card"><img src="stills/b01.jpg" alt="b01.jpg" loading="lazy" /><figcaption>b01.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b02.jpg" alt="b02.jpg" loading="lazy" /><figcaption>b02.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b03.jpg" alt="b03.jpg" loading="lazy" /><figcaption>b03.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b04.jpg" alt="b04.jpg" loading="lazy" /><figcaption>b04.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b05.jpg" alt="b05.jpg" loading="lazy" /><figcaption>b05.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b06.jpg" alt="b06.jpg" loading="lazy" /><figcaption>b06.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b07.jpg" alt="b07.jpg" loading="lazy" /><figcaption>b07.jpg</figcaption></figure>
+<figure class="still-card"><img src="stills/b08.jpg" alt="b08.jpg" loading="lazy" /><figcaption>b08.jpg</figcaption></figure></div></div>
+  </section>
+
+  <section class="card">
+    <h2>3. บทพูดและแผนกล้องรายท่อน (Shot &amp; Script Plan)</h2>
+    <table>
+      <thead><tr><th>#</th><th>เวลา</th><th>บทพูด</th><th>มุมกล้อง / เหตุการณ์</th><th>สติกเกอร์</th></tr></thead>
+      <tbody><tr><td>#1</td><td class="mono">0.00s – 4.20s</td><td>ในเมืองนี้ รอยยิ้มไม่ได้แปลว่ามีความสุข แต่มันคือตั๋วเอาชีวิตรอดใบเดียวที่คุณมี</td><td class="muted">ถนนเมืองสีพาสเทลสดใส ชาวเมือง Roblox ทุกคนเดินยิ้มกว้างจนตาหยี เห็นกล้องสแกนหน้าติดบนเสาไฟทุกต้น</td><td><span class="badge">SMILE!</span></td></tr>
+<tr><td>#2</td><td class="mono">4.36s – 12.19s</td><td>ทุกมุมถนนมีกล้องสแกนหน้าอัตโนมัติ ถ้าใครหยุดยิ้มเกินสามวินาที หุ่นยนต์เทศบาลจะพุ่งมาพาตัวเข้าห้องปรับทัศนคติทันที</td><td class="muted">กล้องสแกนบนเสาไฟหมุนจับใบหน้าชาวเมือง พร้อมจอโฮโลแกรมขึ้นคำว่า SMILE STATUS: OK และหุ่นยนต์เทศบาลยืนเฝ้ามุมถนน</td><td><span class="badge">SCAN OK</span></td></tr>
+<tr><td>#3</td><td class="mono">12.35s – 21.38s</td><td>เพื่อนร่วมงานฉันเพิ่งโดนลากเข้าไปเมื่อวานเพราะทำกาแฟหกใส่เสื้อ พอเดินออกมาเขาก็ยิ้มกว้างเท่าคนทั้งเมืองเป๊ะ แต่เขาไม่กะพริบตาอีกเลย แถมจำชื่อฉันไม่ได้ด้วยซ้ำ</td><td class="muted">เพื่อนทำกาแฟหกแล้วหน้าบึ้ง ไฟแดงนับ 3..2..1 ตัดฉากประตู UPGRADE ROOM เปิดออก เพื่อนเดินออกมาด้วยรอยยิ้มแข็งค้าง</td><td><span class="badge">UPGRADED</span></td></tr>
+<tr><td>#4</td><td class="mono">21.54s – 29.01s</td><td>ทุกคนฝืนฉีกยิ้มจนปวดแก้มทุกวัน... ยกเว้นฉัน วันนี้ฉันเหนื่อยเกินจะทนแล้ว เลยหยุดเดินกลางจัตุรัสแล้วปล่อยหน้าบึ้งเต็มๆ ต่อหน้ากล้อง</td><td class="muted">ตัวเอกหยุดนิ่งกลางลานกว้าง เปลี่ยนหน้า 2D เป็นหน้านิ่งบึ้งสนิท จ้องตรงไปที่กล้องสแกนบนเสาไฟ</td><td><span class="badge">NO SMILE</span></td></tr>
+<tr><td>#5</td><td class="mono">29.17s – 38.15s</td><td>ลำแสงสีแดงยิงลงมาล็อกตัวฉันทันที เสียงนับถอยหลังดังลั่น สาม... สอง... หนึ่ง... ชาวเมืองที่ยิ้มค้างรีบแตกฮือ หุ่นยนต์เทศบาลสามตัวพุ่งเข้ามาล้อมฉันไว้ทุกทิศ</td><td class="muted">ลำแสงสีแดงครอบตัวเอก ตัวเลขคอมิก 3... 2... 1 เด้งใหญ่ ชาวเมืองวิ่งหนี หุ่นยนต์ 3 ตัววิ่งเข้ามาล้อมเป็นวงกลม</td><td><span class="badge">3... 2... 1!</span></td></tr>
+<tr><td>#6</td><td class="mono">38.31s – 46.75s</td><td>ฉันหลับตาเตรียมโดนลากไปล้างสมอง แต่จู่ๆ ไซเรนก็ดับลง หน้าจอหุ่นยนต์เปลี่ยนเป็นสีเขียวแล้วพูดว่า ยืนยันตัวตนผู้สร้างระบบสำเร็จ ขออภัยที่รบกวนครับ</td><td class="muted">ลำแสงสแกนเปลี่ยนจากแดงเป็นเขียวสด หน้าจอหุ่นยนต์ขึ้นข้อความ CREATOR VERIFIED แล้วหุ่นยนต์ทั้ง 3 ตัวพร้อมใจกันโค้งคำนับ</td><td><span class="badge">CREATOR?!</span></td></tr>
+<tr><td>#7</td><td class="mono">46.91s – 57.32s</td><td>ฉันงงจนรีบรื้อสมุดบันทึกเก่าในกระเป๋าเป้ขึ้นมาดู แบบแปลนหุ่นยนต์พวกนั้นมีลายเซ็นฉันอยู่จริง... แปลว่าฉันคือคนที่สร้างระบบบ้าๆ นี่เอง ก่อนจะลบความจำตัวเองทิ้ง</td><td class="muted">ตัวเอกเปิดสมุดเก่ากลางลาน มีภาพสเก็ตช์หุ่นยนต์และลายเซ็นตรงกับชื่อบนบัตรตัวเอง หน้า 2D ตกตะลึงสุดขีด</td><td><span class="badge">MY DESIGN!</span></td></tr>
+<tr><td>#8</td><td class="mono">57.48s – 67.10s</td><td>แต่พอฉันเงยหน้ามองชาวเมืองนับร้อยที่กำลังหันมายิ้มให้ฉันพร้อมกัน ฉันก็เพิ่งขนลุกสุดขีด... เพราะรอยยิ้มบนหน้าคนทั้งเมือง มันถูกก๊อปมาจากรูปตอนเด็กของฉันเป๊ะทุกรายละเอียด</td><td class="muted">กล้องถอยขึ้นสูง ชาวเมืองนับร้อยหันหน้ามามองกล้องด้วยรอยยิ้มเดียวกันเป๊ะ สลับกับรูปถ่ายตอนเด็กที่หล่นจากสมุดในมือตัวเอก</td><td><span class="badge">COPIED!</span></td></tr></tbody>
+    </table>
+  </section>
+</div>
+</body>
+</html>

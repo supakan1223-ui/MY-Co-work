@@ -1,0 +1,891 @@
+import * as THREE from "three";
+import { box, toon, canvasTex, ink, INK } from "../hat/kit";
+import { Char, Expr } from "../hat/chars";
+
+export type TimingWord = { word: string; start: number; end: number };
+export type TimingLine = { index: number; text: string; start: number; end: number; words: TimingWord[] };
+export type TimingData = { duration: number; lines: TimingLine[] };
+export type StoryBeat = { id: number; label: string; line: string; tokens?: string[]; shot?: string; sticker?: string };
+export type StoryData = { slug: string; title: string; beats: StoryBeat[] };
+
+export type StudioDirector = {
+  update: (t: number, camera: THREE.PerspectiveCamera) => void;
+  overlay: (ctx: CanvasRenderingContext2D, t: number, W: number, H: number) => void;
+};
+
+function makePillSprite(text: string, bg: string, fg: string, scaleW = 3.2, scaleH = 1.2) {
+  const W = 512;
+  const H = Math.round((512 * scaleH) / scaleW);
+  const tex = canvasTex(W, H, (g) => {
+    const r = Math.min(34, H * 0.35);
+    g.fillStyle = bg;
+    g.strokeStyle = INK;
+    g.lineWidth = 14;
+    g.beginPath();
+    g.roundRect(10, 10, W - 20, H - 20, r);
+    g.fill();
+    g.stroke();
+
+    g.fillStyle = fg;
+    const fs =
+      text.length <= 2
+        ? Math.round(H * 0.66)
+        : text.length <= 4
+          ? Math.round(H * 0.56)
+          : text.length <= 9
+            ? Math.round(H * 0.44)
+            : Math.round(H * 0.34);
+    g.font = `700 ${fs}px "Kanit", "DejaVu Sans", sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(text, W / 2, H / 2 + 2, W - 40);
+  });
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+  const sp = new THREE.Sprite(mat);
+  sp.scale.set(scaleW * 0.72, scaleH * 0.72, 1);
+  sp.renderOrder = 20;
+  return sp;
+}
+
+function makeBoardSign(parent: THREE.Object3D, text: string, bg: string, fg: string, w: number, h: number, x: number, y: number, z: number, ry = 0) {
+  const W = 640;
+  const H = Math.max(160, Math.round((W * h) / w));
+  const tex = canvasTex(W, H, (g) => {
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.strokeStyle = INK;
+    g.lineWidth = 18;
+    g.strokeRect(9, 9, W - 18, H - 18);
+    g.fillStyle = fg;
+    const lines = text.split("\n");
+    const fs = lines.length > 1 ? Math.round(H / (lines.length * 1.45)) : text.length > 12 ? 54 : 76;
+    g.font = `700 ${fs}px "Kanit", "DejaVu Sans", sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    lines.forEach((ln, idx) => {
+      const yy = H / 2 + (idx - (lines.length - 1) / 2) * (fs * 1.25);
+      g.fillText(ln, W / 2, yy, W - 48);
+    });
+  });
+  const face = new THREE.MeshBasicMaterial({ map: tex });
+  const side = toon(bg);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.18), [side, side, side, side, face, side]);
+  m.position.set(x, y, z);
+  m.rotation.y = ry;
+  ink(m, w, h, 0.18, 0.04);
+  parent.add(m);
+  return m;
+}
+
+function makeBuilding(parent: THREE.Object3D, x: number, z: number, w: number, h: number, d: number, wall: string, roof: string, ry = 0, label?: string) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  box(g, w, h, d, wall, 0, h / 2, 0);
+  box(g, w + 0.5, 0.6, d + 0.5, roof, 0, h + 0.3, 0);
+  box(g, 1.6, 2.5, 0.14, "#4b382a", 0, 1.25, d / 2 + 0.05, 0.03);
+  for (const wx of [-w * 0.28, w * 0.28]) {
+    box(g, 1.3, 1.3, 0.12, "#a9e4ff", wx, h * 0.62, d / 2 + 0.05, 0.03);
+  }
+  if (label) {
+    makeBoardSign(g, label, "#fff8e7", INK, Math.min(w * 0.85, 4.4), 1.1, 0, h * 0.35 + 1.4, d / 2 + 0.14);
+  }
+  parent.add(g);
+  return g;
+}
+
+function makeTree(parent: THREE.Object3D, x: number, z: number, leaf = "#3fb950") {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  box(g, 0.9, 3.2, 0.9, "#7d5130", 0, 1.6, 0);
+  box(g, 3.2, 2.6, 3.2, leaf, 0, 4.0, 0);
+  box(g, 2.2, 1.5, 2.2, leaf, 0, 5.7, 0);
+  parent.add(g);
+  return g;
+}
+
+function makeLamp(parent: THREE.Object3D, x: number, z: number, bulb = "#ffe88a") {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  box(g, 0.32, 6.2, 0.32, "#2a303c", 0, 3.1, 0);
+  box(g, 1.2, 0.26, 0.26, "#2a303c", 0.5, 6.1, 0);
+  const b = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.65), new THREE.MeshBasicMaterial({ color: bulb }));
+  b.position.set(1.0, 5.85, 0);
+  ink(b, 0.65, 0.5, 0.65, 0.03);
+  g.add(b);
+  parent.add(g);
+  return g;
+}
+
+function poseChar(
+  c: Char,
+  x: number,
+  z: number,
+  ry: number,
+  expr: Expr,
+  opts: { walk?: number; talk?: boolean; armL?: number; armR?: number; armRZ?: number; bow?: number; kneel?: boolean; headTilt?: number } = {}
+) {
+  c.root.position.set(x, opts.kneel ? -0.9 : 0, z);
+  c.root.rotation.set(0, ry, 0);
+  const w = opts.walk ?? 0;
+  c.legL.rotation.x = Math.sin(w) * 0.55;
+  c.legR.rotation.x = -Math.sin(w) * 0.55;
+  c.armL.rotation.set(opts.armL ?? -Math.sin(w) * 0.45, 0, 0.08);
+  c.armR.rotation.set(opts.armR ?? Math.sin(w) * 0.45, 0, opts.armRZ ?? -0.08);
+  c.hips.rotation.x = opts.bow ?? 0;
+  c.head.rotation.x = opts.headTilt ?? 0;
+  c.setFace(expr, Boolean(opts.talk), false);
+}
+
+function setLights(
+  scene: THREE.Scene,
+  hemi: THREE.HemisphereLight,
+  sun: THREE.DirectionalLight,
+  skyHex: string,
+  hemiTop: string,
+  hemiBot: string,
+  hemiInt: number,
+  sunHex: string,
+  sunInt: number,
+  sunPos: [number, number, number] = [18, 28, 16]
+) {
+  scene.background = new THREE.Color(skyHex);
+  scene.fog = new THREE.Fog(skyHex, 45, 160);
+  hemi.color.set(hemiTop);
+  hemi.groundColor.set(hemiBot);
+  hemi.intensity = hemiInt;
+  sun.color.set(sunHex);
+  sun.intensity = sunInt;
+  sun.position.set(...sunPos);
+}
+
+function buildCountdownWords(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  const g = new THREE.Group();
+  scene.add(g);
+  box(g, 90, 0.4, 90, "#758296", 0, -0.2, 0, false);
+  box(g, 14, 0.44, 90, "#505a68", 0, -0.18, 0, false);
+
+  makeBuilding(g, -13, -10, 8, 8, 7, "#ffcf70", "#e65c4f", 0.15, "ตลาดเช้า");
+  makeBuilding(g, 14, -12, 8, 9, 7, "#9ce2ff", "#3b82f6", -0.18, "โรงเรียน");
+  makeBuilding(g, -13, 8, 7, 7, 6, "#ffd2e4", "#ec4899", 0.3, "ร้านขนม");
+  makeTree(g, 11, 8);
+  makeTree(g, -16, 18);
+  makeLamp(g, -6.5, 3);
+  makeLamp(g, 6.5, -5);
+
+  // Fruit stall
+  const stall = new THREE.Group();
+  stall.position.set(4.5, 0, -1.5);
+  stall.rotation.y = -0.35;
+  box(stall, 4.4, 1.8, 2.2, "#a3683b", 0, 0.9, 0);
+  box(stall, 4.8, 0.35, 2.8, "#ef4444", 0, 4.1, 0);
+  box(stall, 0.25, 2.4, 0.25, "#7c4a25", -2.0, 2.9, 1.0);
+  box(stall, 0.25, 2.4, 0.25, "#7c4a25", 2.0, 2.9, 1.0);
+  for (let i = -1.4; i <= 1.4; i += 0.7) {
+    box(stall, 0.45, 0.45, 0.45, i < 0 ? "#ef4444" : "#f59e0b", i, 2.0, 0.2);
+  }
+  g.add(stall);
+
+  const hero = new Char({ skin: "#f5c9a6", shirt: "#2563eb", pants: "#1e293b", hair: "#2b1d14", hat: "#ffd21f", hairStyle: "messy" }, 0);
+  const uncle = new Char({ skin: "#edc09c", shirt: "#22c55e", pants: "#334155", hair: "#94a3b8", hat: "#fff", apron: "#fef3c7", hairStyle: "short" }, 0);
+  const friend = new Char({ skin: "#f4cba8", shirt: "#f97316", pants: "#1e293b", hair: "#3b2314", hat: "#fff", hairStyle: "short" }, 0);
+  const npcA = new Char({ skin: "#eac09a", shirt: "#ec4899", pants: "#334155", hair: "#1f2937", hat: "#fff", hairStyle: "pony" }, 0);
+  const npcB = new Char({ skin: "#f3cbab", shirt: "#8b5cf6", pants: "#1f2937", hair: "#4b2e1e", hat: "#fff", hairStyle: "short" }, 0);
+  [hero, uncle, friend, npcA, npcB].forEach((c) => g.add(c.root));
+
+  const heroInf = makePillSprite("∞", "#ffd21f", INK, 2.1, 1.25);
+  const b10 = makePillSprite("10", "#38bdf8", INK, 1.7, 1.1);
+  const b8 = makePillSprite("8", "#38bdf8", INK, 1.5, 1.1);
+  const b5 = makePillSprite("5", "#38bdf8", INK, 1.5, 1.1);
+  const b1 = makePillSprite("1", "#f97316", "#fff", 1.5, 1.1);
+  const b0 = makePillSprite("0", "#64748b", "#e2e8f0", 1.5, 1.1);
+  const bRed1 = makePillSprite("1", "#ef4444", "#fff", 1.6, 1.15);
+  const bRed0 = makePillSprite("0", "#ef4444", "#fff", 1.6, 1.15);
+  const chalkSign = makeBoardSign(g, "20 บาท / ขอทาง", "#1f3a2e", "#f8fafc", 3.0, 1.3, -2.5, 3.6, 0.2, 0.2);
+  const uncleSign = makeBoardSign(g, "หยุดพูดเถอะ!\nเหลือ 1 คำ!", "#7f1d1d", "#fef2f2", 2.9, 1.55, 1.2, 3.4, 1.0, -0.15);
+  const bubble1 = makePillSprite("สวัสดีทุกคน!", "#ffffff", INK, 3.8, 1.15);
+  const beam = box(g, 0.35, 0.35, 4.5, "#ffd21f", 1.2, 4.5, 0.2, false);
+  (beam.material as THREE.MeshToonMaterial).emissive = new THREE.Color("#ffd21f");
+
+  [heroInf, b10, b8, b5, b1, b0, bRed1, bRed0, bubble1].forEach((s) => g.add(s));
+
+  return (beatIdx: number, lt: number, gt: number, cam: THREE.PerspectiveCamera) => {
+    const tense = beatIdx >= 5;
+    setLights(scene, hemi, sun, tense ? "#9aa7b8" : "#87ceeb", tense ? "#cbd5e1" : "#e0f2fe", "#475569", tense ? 0.7 : 0.95, "#fff7ed", tense ? 1.0 : 1.5);
+    [heroInf, b10, b8, b5, b1, b0, bRed1, bRed0, bubble1].forEach((s) => (s.visible = false));
+    chalkSign.visible = false;
+    uncleSign.visible = false;
+    beam.visible = false;
+
+    if (beatIdx === 0) {
+      poseChar(hero, 0, 2.0, 0.08, "smile", { walk: gt * 2 });
+      poseChar(npcA, -2.8, -2.0, 0.3, "neutral");
+      poseChar(npcB, 2.8, -2.4, -0.3, "neutral");
+      poseChar(friend, -1.2, -5.6, 0.15, "neutral");
+      poseChar(uncle, 3.2, -4.5, -0.3, "neutral");
+      heroInf.visible = true; heroInf.position.set(0, 6.2, 2.0);
+      b10.visible = true; b10.position.set(-2.8, 6.1, -2.0);
+      b8.visible = true; b8.position.set(2.8, 6.1, -2.4);
+      b5.visible = true; b5.position.set(-1.2, 6.1, -5.6);
+      cam.position.set(0, 5.4, 12.6); cam.lookAt(0, 3.4, -0.5);
+    } else if (beatIdx === 1) {
+      poseChar(hero, 2.2, 1.8, -0.4, "neutral");
+      poseChar(npcA, -2.4, -0.8, 0.25, "worried", { armR: -1.1 });
+      poseChar(npcB, 0.4, -3.6, 0, "bored", { armL: -1.1 });
+      poseChar(friend, -3.6, -4.5, 0.4, "neutral");
+      poseChar(uncle, 3.4, -4.2, -0.3, "neutral");
+      chalkSign.visible = true;
+      b8.visible = true; b8.position.set(-2.4, 6.1, -0.8);
+      b5.visible = true; b5.position.set(0.4, 6.1, -3.6);
+      heroInf.visible = true; heroInf.position.set(2.2, 6.2, 1.8);
+      cam.position.set(-0.4, 5.4, 11.8); cam.lookAt(-0.3, 3.2, -0.8);
+    } else if (beatIdx === 2) {
+      poseChar(friend, 0, 0.5, 0.2, "shocked", { kneel: true, armL: -1.7, armR: -1.7 });
+      poseChar(hero, -2.6, -1.8, 0.5, "shocked");
+      poseChar(npcA, 2.7, -2.0, -0.5, "worried");
+      poseChar(npcB, 3.6, -5.0, -0.4, "nervous");
+      poseChar(uncle, -3.8, -5.0, 0.4, "worried");
+      b0.visible = true; b0.position.set(0, 5.2, 0.5);
+      heroInf.visible = true; heroInf.position.set(-2.6, 6.2, -1.8);
+      cam.position.set(0.8, 4.4, 9.8); cam.lookAt(0, 2.6, 0.2);
+    } else if (beatIdx === 3) {
+      poseChar(hero, -0.4, 1.5, 0.15, "grin", { walk: gt * 5, talk: true, armL: -1.3, armR: -1.3 });
+      poseChar(npcA, -3.0, -2.2, 0.4, "nervous");
+      poseChar(npcB, 3.0, -2.5, -0.4, "worried");
+      poseChar(friend, -3.6, -5.5, 0.3, "bored");
+      poseChar(uncle, 3.5, -4.2, -0.3, "worried");
+      heroInf.visible = true; heroInf.position.set(-0.4, 6.2, 1.5);
+      bubble1.visible = true; bubble1.position.set(1.8, 5.2, 2.0);
+      b5.visible = true; b5.position.set(-3.0, 6.1, -2.2);
+      cam.position.set(0.4, 4.8, 11.2); cam.lookAt(0.2, 3.5, 0.6);
+    } else if (beatIdx === 4) {
+      poseChar(hero, -1.2, 1.2, 0.5, "grin", { talk: true });
+      poseChar(npcA, 2.2, -0.4, -0.6, "nervous", { armR: -1.2, armL: -0.9 });
+      poseChar(uncle, 3.6, -3.8, -0.4, "worried");
+      poseChar(npcB, -3.4, -3.8, 0.4, "worried");
+      poseChar(friend, 3.8, -5.8, -0.3, "neutral");
+      heroInf.visible = true; heroInf.position.set(-1.2, 6.2, 1.2);
+      b1.visible = true; b1.position.set(2.2, 6.1, -0.4);
+      bubble1.visible = true; bubble1.position.set(-1.5, 5.1, 1.5);
+      cam.position.set(0.6, 4.8, 10.6); cam.lookAt(0.4, 3.3, 0.2);
+    } else if (beatIdx === 5) {
+      poseChar(hero, -2.0, 1.2, 0.65, "shocked");
+      poseChar(uncle, 2.2, -0.4, -0.55, "worried", { armL: -0.8, armR: -0.8 });
+      poseChar(npcA, -3.4, -3.8, 0.5, "nervous");
+      poseChar(npcB, 3.6, -4.0, -0.6, "worried");
+      poseChar(friend, 0, -5.8, 0, "shocked");
+      uncleSign.visible = true; uncleSign.position.set(1.15, 3.35, 1.0); uncleSign.rotation.y = -0.12;
+      b1.visible = true; b1.position.set(2.2, 6.1, -0.4);
+      heroInf.visible = true; heroInf.position.set(-2.0, 6.2, 1.2);
+      cam.position.set(0.1, 4.6, 11.8); cam.lookAt(0.1, 3.4, 0.3);
+    } else if (beatIdx === 6) {
+      poseChar(hero, -1.8, 1.2, 0.75, "shocked", { talk: true, armR: -1.1 });
+      poseChar(uncle, 2.2, -0.4, -0.7, "shocked", { kneel: true, armL: -1.7, armR: -1.7 });
+      poseChar(npcA, -3.4, -3.8, 0.5, "shocked");
+      poseChar(npcB, 3.6, -4.0, -0.6, "shocked");
+      poseChar(friend, 0, -5.8, 0, "shocked");
+      beam.visible = true; beam.position.set(0.2, 5.0, 0.4); beam.rotation.y = 1.15;
+      bRed0.visible = true; bRed0.position.set(2.2, 5.2, -0.4);
+      heroInf.visible = true; heroInf.position.set(-1.8, 6.2, 1.2);
+      cam.position.set(0.2, 4.8, 10.4); cam.lookAt(0.2, 3.3, 0.2);
+    } else {
+      poseChar(hero, 0, 1.2, 0.05, "shocked", { armL: -2.1, armR: -2.1 });
+      poseChar(uncle, 2.9, -1.8, -0.4, "worried", { kneel: true });
+      poseChar(npcA, -2.9, -1.4, 0.4, "shocked");
+      poseChar(npcB, 2.8, -5.2, -0.5, "shocked");
+      poseChar(friend, -2.7, -5.5, 0.4, "shocked");
+      heroInf.visible = true; heroInf.position.set(0, 6.2, 1.2);
+      bRed0.visible = true; bRed0.position.set(2.9, 5.3, -1.8);
+      bRed1.visible = true; bRed1.position.set(-2.9, 6.1, -1.4);
+      b0.visible = true; b0.position.set(-2.7, 6.1, -5.5);
+      cam.position.set(0, 8.8, 15.2); cam.lookAt(0, 3.0, -1.5);
+    }
+  };
+}
+
+function buildNeverLookUp(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  const g = new THREE.Group();
+  scene.add(g);
+  box(g, 90, 0.4, 90, "#434c5e", 0, -0.2, 0, false);
+  box(g, 14, 0.44, 90, "#2b3240", 0, -0.18, 0, false);
+
+  makeBuilding(g, -13, -8, 8, 9, 7, "#f59e0b", "#7c2d12", 0.1, "ร้านกาแฟ");
+  makeBuilding(g, 13, -9, 8, 10, 7, "#fb7185", "#881337", -0.1, "ร้านของชำ");
+  // Clock tower
+  const tower = box(g, 5.5, 19, 5.5, "#64748b", -12, 9.5, -24);
+  makeBoardSign(tower, "6:00 PM", "#fef2f2", "#dc2626", 4.2, 2.2, 0, 5.5, 2.85);
+  makeLamp(g, -6.5, 2.5);
+  makeLamp(g, 6.5, -3);
+
+  const hero = new Char({ skin: "#f5c9a6", shirt: "#ec4899", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "pony" }, 0);
+  const newbie = new Char({ skin: "#edc09c", shirt: "#38bdf8", pants: "#334155", hair: "#475569", hat: "#ef4444", hairStyle: "short" }, 0);
+  const npcA = new Char({ skin: "#f2c6a0", shirt: "#64748b", pants: "#1e293b", hair: "#1f2937", hat: "#fff", hairStyle: "short" }, 0);
+  const npcB = new Char({ skin: "#eac09a", shirt: "#84cc16", pants: "#334155", hair: "#3f2e1f", hat: "#fff", hairStyle: "short" }, 0);
+  [hero, newbie, npcA, npcB].forEach((c) => g.add(c.root));
+
+  const coin = box(g, 0.45, 0.45, 0.12, "#e2e8f0", 1.2, 0.25, 2.2);
+  const cap = box(g, 1.3, 0.45, 1.5, "#ef4444", 0, 0.25, 0.5);
+
+  // Giant translucent UI panels in the sky
+  const skyPanel = makeBoardSign(g, "SERVER MONITOR\nMOVED TO VIP SERVER", "#1e3a8a", "#93c5fd", 16, 8, 0, 17, -14, 0);
+  const alertPanel = makeBoardSign(g, "ALERT: SELF-AWARE\nNPC DETECTED — PURGING", "#991b1b", "#fef2f2", 15, 7, 0, 16, -11, 0);
+
+  // Giant white mouse cursor (unlit pure white so it stands out against neon-violet dusk)
+  const cursor = new THREE.Group();
+  const cMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  const cStem = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.8, 0.5), cMat); cStem.position.set(0.3, 0.2, 0); ink(cStem, 0.9, 2.8, 0.5, 0.04);
+  const cHead = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 0.5), cMat); cHead.position.set(0, 2.5, 0); ink(cHead, 2.6, 3.0, 0.5, 0.04);
+  cursor.add(cStem, cHead);
+  cursor.rotation.z = 0.32;
+  g.add(cursor);
+
+  const deleteBadge = makePillSprite("Delete", "#ef4444", "#ffffff", 3.4, 1.3);
+  const vipBadge = makePillSprite("MOVED TO VIP SERVER", "#0284c7", "#ffffff", 6.2, 1.3);
+  g.add(deleteBadge, vipBadge);
+
+  return (beatIdx: number, lt: number, gt: number, cam: THREE.PerspectiveCamera) => {
+    const dusk = beatIdx >= 4;
+    setLights(scene, hemi, sun, dusk ? "#2a1848" : "#ff8a4c", dusk ? "#818cf8" : "#fed7aa", "#1e1b4b", dusk ? 0.8 : 0.95, dusk ? "#c084fc" : "#fdba74", 1.4);
+    coin.visible = false; cap.visible = false; skyPanel.visible = false; alertPanel.visible = false;
+    cursor.visible = false; deleteBadge.visible = false; vipBadge.visible = false;
+    newbie.root.visible = true;
+
+    if (beatIdx === 0) {
+      poseChar(hero, 0, 2.2, 0.05, "worried", { talk: true });
+      poseChar(npcA, -2.9, -1.6, 0.3, "nervous", { bow: 0.4 });
+      poseChar(npcB, 2.9, -2.2, -0.3, "nervous", { bow: 0.4 });
+      poseChar(newbie, -1.4, -5.6, 0.1, "neutral");
+      cam.position.set(0, 5.4, 12.2); cam.lookAt(0, 3.6, -2);
+    } else if (beatIdx === 1) {
+      poseChar(hero, 1.5, 1.5, -0.2, "nervous", { bow: 0.9, walk: gt * 4 });
+      poseChar(npcA, -2.4, -0.5, 0.2, "nervous", { bow: 1.0, walk: gt * 4 });
+      poseChar(npcB, 2.8, -2.2, -0.2, "nervous", { bow: 1.0 });
+      newbie.root.visible = false;
+      cam.position.set(0.2, 5.6, 11.4); cam.lookAt(0, 2.4, -1.5);
+    } else if (beatIdx === 2) {
+      newbie.root.visible = false;
+      cap.visible = true; cap.position.set(0, 0.25, 0.5);
+      poseChar(hero, -2.5, -1.2, 0.5, "shocked", { bow: 0.4 });
+      poseChar(npcA, 2.6, -1.5, -0.5, "nervous", { bow: 0.5 });
+      poseChar(npcB, 3.4, -4.5, -0.4, "worried", { bow: 0.5 });
+      cam.position.set(0, 4.4, 10.2); cam.lookAt(0, 1.8, 0);
+    } else if (beatIdx === 3) {
+      coin.visible = true; coin.position.set(1.4, 1.4, 1.8);
+      poseChar(hero, -0.5, 1.5, 0.2, "shocked", { headTilt: -0.65, armR: -1.1 });
+      poseChar(npcA, -2.8, -2.5, 0.4, "shocked", { bow: 0.5 });
+      poseChar(npcB, 2.8, -3.0, -0.4, "nervous", { bow: 0.5 });
+      newbie.root.visible = false;
+      cam.position.set(0.4, 4.2, 10.4); cam.lookAt(0.2, 3.2, 1.0);
+    } else if (beatIdx === 4) {
+      skyPanel.visible = true;
+      poseChar(hero, 0, 3.0, 0, "awe", { headTilt: -0.75 });
+      newbie.root.visible = false;
+      cam.position.set(0, 3.2, 10.5); cam.lookAt(0, 13.5, -10.0);
+    } else if (beatIdx === 5) {
+      skyPanel.visible = true;
+      vipBadge.visible = true; vipBadge.position.set(0, 8.2, -3.5);
+      poseChar(hero, 0, 2.0, 0.1, "grin", { armL: -2.5, armR: -2.5, headTilt: -0.5, talk: true });
+      newbie.root.visible = false;
+      cam.position.set(0, 4.4, 11.2); cam.lookAt(0, 6.0, -2.0);
+    } else if (beatIdx === 6) {
+      alertPanel.visible = true;
+      poseChar(hero, 0, 2.0, 0.1, "shocked", { headTilt: -0.4, armL: -1.4, armR: -1.4 });
+      newbie.root.visible = false;
+      cam.position.set(0, 4.6, 11.6); cam.lookAt(0, 8.2, -5.0);
+    } else {
+      alertPanel.visible = true;
+      cursor.visible = true; cursor.position.set(0.6, 6.8, 2.0);
+      deleteBadge.visible = true; deleteBadge.position.set(-1.35, 5.5, 2.2);
+      poseChar(hero, 0, 2.0, 0, "shocked", { armL: -1.9, armR: -1.9 });
+      newbie.root.visible = false;
+      cam.position.set(0, 5.8, 12.6); cam.lookAt(0, 5.2, 1.5);
+    }
+  };
+}
+
+function buildSmileMeter(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  const g = new THREE.Group();
+  scene.add(g);
+  box(g, 90, 0.4, 90, "#f5d0fe", 0, -0.2, 0, false);
+  box(g, 16, 0.44, 90, "#e9d5ff", 0, -0.18, 0, false);
+
+  makeBuilding(g, -13, -9, 8, 9, 7, "#fbcfe8", "#f472b6", 0.12);
+  makeBuilding(g, 13, -9, 8, 9, 7, "#bae6fd", "#38bdf8", -0.12);
+  makeBuilding(g, 0, -17, 10, 10, 7, "#1e293b", "#ef4444", 0, "UPGRADE ROOM");
+  makeLamp(g, -6, 1, "#38bdf8");
+  makeLamp(g, 6, 1, "#38bdf8");
+
+  const hero = new Char({ skin: "#f5c9a6", shirt: "#6366f1", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "messy" }, 0);
+  const friend = new Char({ skin: "#edc09c", shirt: "#f8fafc", pants: "#334155", hair: "#3b2314", hat: "#fff", hairStyle: "short" }, 0);
+  const npcA = new Char({ skin: "#f4cba8", shirt: "#f472b6", pants: "#334155", hair: "#1f2937", hat: "#fff", hairStyle: "pony" }, 0);
+  const npcB = new Char({ skin: "#eac09a", shirt: "#34d399", pants: "#1e293b", hair: "#4b2e1e", hat: "#fff", hairStyle: "short" }, 0);
+  [hero, friend, npcA, npcB].forEach((c) => g.add(c.root));
+
+  // 3 Patrol Bots
+  const bots = [-4.2, 0, 4.2].map((bx) => {
+    const bg = new THREE.Group();
+    box(bg, 1.8, 2.2, 1.4, "#475569", 0, 2.6, 0);
+    box(bg, 1.4, 1.1, 1.2, "#334155", 0, 4.4, 0);
+    box(bg, 0.6, 1.5, 0.7, "#1e293b", -0.5, 0.75, 0);
+    box(bg, 0.6, 1.5, 0.7, "#1e293b", 0.5, 0.75, 0);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 0.14), new THREE.MeshBasicMaterial({ color: "#ef4444" }));
+    visor.position.set(0, 4.5, 0.62);
+    bg.add(visor);
+    bg.position.set(bx, 0, -4);
+    g.add(bg);
+    return { bg, visor };
+  });
+
+  const scanBeamMat = new THREE.MeshBasicMaterial({ color: "#ef4444", transparent: true, opacity: 0.35, side: THREE.DoubleSide });
+  const scanBeam = new THREE.Mesh(new THREE.ConeGeometry(2.6, 7.5, 16, 1, true), scanBeamMat);
+  scanBeam.position.set(0, 3.8, 1.5);
+  g.add(scanBeam);
+
+  const badgeOk = makePillSprite("SMILE STATUS: OK", "#22c55e", "#ffffff", 4.0, 1.1);
+  const badgeCount = makePillSprite("3... 2... 1!", "#ef4444", "#ffffff", 4.0, 1.35);
+  const badgeCreator = makePillSprite("CREATOR VERIFIED", "#10b981", "#ffffff", 5.2, 1.25);
+  const notebook = makeBoardSign(g, "BLUEPRINT\n[SIGNED: HERO]", "#fef3c7", INK, 3.0, 2.0, 1.2, 3.2, 2.4, -0.2);
+  const photo = makeBoardSign(g, "CHILDHOOD\nSMILE :D", "#ffffff", "#db2777", 1.85, 1.85, 1.45, 2.9, 3.0, -0.2);
+  g.add(badgeOk, badgeCount, badgeCreator);
+
+  return (beatIdx: number, lt: number, gt: number, cam: THREE.PerspectiveCamera) => {
+    const redMode = beatIdx === 3 || beatIdx === 4;
+    setLights(scene, hemi, sun, redMode ? "#2c111d" : "#bfe9ff", redMode ? "#fca5a5" : "#fdf2f8", "#475569", 0.9, redMode ? "#ef4444" : "#ffffff", 1.45);
+    scanBeam.visible = false;
+    badgeOk.visible = false; badgeCount.visible = false; badgeCreator.visible = false;
+    notebook.visible = false; photo.visible = false;
+
+    bots.forEach((b, i) => {
+      b.bg.visible = beatIdx === 1 || beatIdx === 4 || beatIdx === 5;
+      (b.visor.material as THREE.MeshBasicMaterial).color.set(beatIdx === 5 ? "#10b981" : "#ef4444");
+      b.bg.rotation.x = beatIdx === 5 ? 0.55 : 0;
+      b.bg.position.set(i === 0 ? -3.4 : i === 2 ? 3.4 : 0, 0, beatIdx === 1 ? -5.0 : -1.2);
+      b.bg.rotation.y = beatIdx >= 4 ? (i === 0 ? 0.6 : i === 2 ? -0.6 : 0) : 0;
+    });
+
+    if (beatIdx === 0) {
+      poseChar(hero, 0, 2.2, 0.1, "grin", { talk: true });
+      poseChar(npcA, -2.7, -1.0, 0.3, "grin");
+      poseChar(npcB, 2.7, -1.4, -0.3, "grin");
+      poseChar(friend, -1.2, -4.8, 0.1, "grin");
+      badgeOk.visible = true; badgeOk.position.set(-2.1, 6.2, -1.0);
+      cam.position.set(0, 5.4, 12.2); cam.lookAt(0, 3.4, -0.5);
+    } else if (beatIdx === 1) {
+      poseChar(hero, -2.1, 1.5, 0.2, "grin");
+      poseChar(npcA, 2.1, 0.5, -0.2, "grin");
+      poseChar(npcB, 3.2, -3.5, -0.3, "grin");
+      poseChar(friend, -3.4, -4.0, 0.3, "grin");
+      scanBeamMat.color.set("#22c55e"); scanBeam.visible = true; scanBeam.position.set(2.1, 3.8, 0.5);
+      badgeOk.visible = true; badgeOk.position.set(2.1, 6.4, 0.5);
+      cam.position.set(0, 5.4, 12.0); cam.lookAt(0, 3.4, -1.5);
+    } else if (beatIdx === 2) {
+      poseChar(friend, 0, 1.0, 0.1, "grin", { walk: 0 });
+      poseChar(hero, -2.6, 0.2, 0.5, "shocked");
+      poseChar(npcA, 2.9, -2.5, -0.4, "grin");
+      poseChar(npcB, -3.5, -4.5, 0.3, "grin");
+      cam.position.set(0, 5.0, 11.4); cam.lookAt(0, 3.5, -4.0);
+    } else if (beatIdx === 3) {
+      poseChar(hero, 0, 1.6, 0.05, "bored", { armL: 0, armR: 0 });
+      poseChar(npcA, -2.9, -1.5, 0.4, "nervous");
+      poseChar(npcB, 2.9, -1.8, -0.4, "nervous");
+      poseChar(friend, -3.6, -5.0, 0.2, "grin");
+      cam.position.set(0, 4.6, 9.4); cam.lookAt(0, 3.6, 1.2);
+    } else if (beatIdx === 4) {
+      poseChar(hero, 0, 2.0, 0, "shocked");
+      poseChar(npcA, -3.5, -2.5, -1.2, "grin", { walk: gt * 6 });
+      poseChar(npcB, 3.5, -2.5, 1.2, "grin", { walk: gt * 6 });
+      poseChar(friend, 0, -7.0, 0, "grin");
+      scanBeamMat.color.set("#ef4444"); scanBeam.visible = true; scanBeam.position.set(0, 3.8, 2.0);
+      badgeCount.visible = true; badgeCount.position.set(0, 6.4, 2.0);
+      cam.position.set(0, 6.0, 12.6); cam.lookAt(0, 3.2, 0.5);
+    } else if (beatIdx === 5) {
+      poseChar(hero, 0, 2.0, 0, "awe");
+      poseChar(npcA, -3.4, -3.5, 0.4, "grin");
+      poseChar(npcB, 3.4, -3.5, -0.4, "grin");
+      poseChar(friend, 0, -7.5, 0, "grin");
+      scanBeamMat.color.set("#10b981"); scanBeam.visible = true; scanBeam.position.set(0, 3.8, 2.0);
+      badgeCreator.visible = true; badgeCreator.position.set(0, 6.4, 2.0);
+      cam.position.set(0, 5.4, 12.0); cam.lookAt(0, 3.3, 0.5);
+    } else if (beatIdx === 6) {
+      poseChar(hero, 0, 1.8, 0.05, "shocked", { armL: -1.1, armR: -1.1 });
+      poseChar(npcA, -3.2, -3.0, 0.4, "grin");
+      poseChar(npcB, 3.2, -3.0, -0.4, "grin");
+      poseChar(friend, -1.6, -6.0, 0.2, "grin");
+      notebook.visible = true;
+      cam.position.set(0.3, 4.4, 9.2); cam.lookAt(0.3, 3.5, 1.8);
+    } else {
+      poseChar(hero, 0, 2.2, 0.05, "shocked", { armL: -1.2, armR: -1.2 });
+      poseChar(npcA, -2.8, -1.0, 0.2, "grin");
+      poseChar(npcB, 2.8, -1.0, -0.2, "grin");
+      poseChar(friend, 0, -3.2, 0, "grin");
+      photo.visible = true;
+      cam.position.set(0, 7.6, 13.6); cam.lookAt(0, 3.2, -0.5);
+    }
+  };
+}
+
+function buildShadowDelay(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  const g = new THREE.Group();
+  scene.add(g);
+  box(g, 90, 0.4, 90, "#1f2430", 0, -0.2, 0, false);
+  box(g, 14, 0.44, 90, "#2f3747", 0, -0.18, 0, false);
+  box(g, 14, 0.46, 0.5, "#f8fafc", 0, -0.17, -1.5, false);
+
+  // Checkpoint gate & guard booth & containment room
+  box(g, 3.6, 6.2, 3.6, "#475569", -8.5, 3.1, -2.0);
+  box(g, 2.6, 2.2, 0.2, "#93c5fd", -8.5, 4.2, -0.15, 0.03);
+  const barrierArm = new THREE.Group();
+  barrierArm.position.set(-6.5, 2.0, -1.5);
+  box(barrierArm, 12.5, 0.35, 0.35, "#ef4444", 6.2, 0, 0);
+  g.add(barrierArm);
+
+  // Frosted containment room
+  box(g, 7, 6.5, 6, "#64748b", 10.5, 3.25, -4.5);
+  box(g, 4.5, 4.2, 0.2, "#cbd5e1", 10.5, 2.6, -1.45, 0.03);
+
+  // Overhead yellow floodlight cone (subtle so it doesn't wash out characters)
+  const coneMat = new THREE.MeshBasicMaterial({ color: "#fde047", transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false });
+  const floodCone = new THREE.Mesh(new THREE.ConeGeometry(4.2, 10, 20, 1, true), coneMat);
+  floodCone.position.set(0, 5.8, 1.0);
+  g.add(floodCone);
+
+  const hero = new Char({ skin: "#f5c9a6", shirt: "#3b82f6", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "pony" }, 0);
+  const cop = new Char({ skin: "#edc09c", shirt: "#1e3a8a", pants: "#0f172a", hair: "#1e293b", hat: "#1e3a8a", hairStyle: "short" }, 0);
+  const npc = new Char({ skin: "#f4cba8", shirt: "#eab308", pants: "#334155", hair: "#475569", hat: "#fff", hairStyle: "short" }, 0);
+  [hero, cop, npc].forEach((c) => g.add(c.root));
+  box(cop.head, 1.4, 0.35, 1.5, "#1e3a8a", 0, 1.38, 0.15);
+
+  // Living 3D dark shadow character
+  const shadowChar = new Char({ skin: "#05060a", shirt: "#05060a", pants: "#05060a", hair: "#05060a", hat: "#05060a", hairStyle: "bald" }, 0);
+  shadowChar.faceMat.color.set("#05060a");
+  g.add(shadowChar.root);
+  const glowingEyes = new THREE.Group();
+  const eyeMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
+  const eL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.1), eyeMat); eL.position.set(-0.26, 0.72, 0.66);
+  const eR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.1), eyeMat); eR.position.set(0.26, 0.72, 0.66);
+  const grin = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.1), eyeMat); grin.position.set(0, 0.32, 0.66);
+  glowingEyes.add(eL, eR, grin);
+  shadowChar.head.add(glowingEyes);
+
+  const radio = box(cop.prop, 0.35, 0.85, 0.25, "#0f172a", 0, 0.2, 0.2);
+  radio.visible = false;
+
+  return (beatIdx: number, lt: number, gt: number, cam: THREE.PerspectiveCamera) => {
+    setLights(scene, hemi, sun, "#0c1228", "#64748b", "#0f172a", 0.7, "#fde047", 1.7, [10, 22, 12]);
+    floodCone.visible = beatIdx <= 5;
+    glowingEyes.visible = false;
+    radio.visible = false;
+    npc.root.visible = beatIdx <= 2;
+    barrierArm.rotation.z = beatIdx >= 5 ? 1.15 : 0;
+    shadowChar.root.rotation.set(0, 0, 0);
+    shadowChar.root.scale.set(1, 1, 1);
+
+    if (beatIdx === 0) {
+      poseChar(hero, -1.2, 2.4, 0.12, "worried", { talk: true });
+      poseChar(npc, 1.8, -0.5, -0.2, "nervous");
+      poseChar(cop, -2.8, -1.2, 0.7, "suspicious");
+      shadowChar.root.visible = true;
+      shadowChar.root.position.set(1.8, 0.04, 0.6);
+      shadowChar.root.rotation.x = -Math.PI / 2;
+      shadowChar.root.scale.set(1, 1.3, 0.1);
+      cam.position.set(0.2, 5.4, 11.8); cam.lookAt(0, 2.6, 0);
+    } else if (beatIdx === 1) {
+      poseChar(npc, 0.4, 0.8, 0.2, "smile", { armR: -2.4 });
+      poseChar(hero, -2.2, 3.2, 0.15, "nervous");
+      poseChar(cop, -2.9, -0.8, 0.8, "neutral");
+      shadowChar.root.visible = true;
+      shadowChar.root.position.set(0.4, 0.04, 1.8);
+      shadowChar.root.rotation.x = -Math.PI / 2;
+      shadowChar.root.scale.set(1, 1.3, 0.1);
+      shadowChar.armR.rotation.x = -2.4;
+      cam.position.set(1.6, 4.8, 10.6); cam.lookAt(0, 2.2, 0.8);
+    } else if (beatIdx === 2) {
+      poseChar(npc, 2.4, -1.2, 0.4, "shocked");
+      poseChar(cop, 0.2, -1.5, 1.1, "suspicious");
+      poseChar(hero, -2.2, 2.8, 0.2, "shocked");
+      shadowChar.root.visible = true;
+      shadowChar.root.position.set(2.4, 0.04, -0.1);
+      shadowChar.root.rotation.x = -Math.PI / 2;
+      shadowChar.root.scale.set(1, 1.3, 0.1);
+      cam.position.set(-0.4, 5.0, 11.0); cam.lookAt(0.8, 2.5, -0.5);
+    } else if (beatIdx === 3) {
+      poseChar(hero, -0.8, 0.6, 0.1, "shocked");
+      poseChar(cop, -2.8, -0.8, 0.9, "shocked");
+      shadowChar.root.visible = true;
+      shadowChar.root.position.set(1.0, 0.06, 2.2);
+      shadowChar.root.rotation.x = -Math.PI / 2;
+      shadowChar.root.scale.set(1, 1.3, 0.12);
+      shadowChar.armR.rotation.set(-2.6, 0, -0.35);
+      cam.position.set(2.6, 4.2, 9.0); cam.lookAt(0.2, 1.8, 1.4);
+    } else if (beatIdx === 4) {
+      poseChar(hero, -0.5, -1.6, 0.12, "shocked");
+      poseChar(cop, -3.0, -2.5, 0.9, "shocked");
+      shadowChar.root.visible = true;
+      glowingEyes.visible = true;
+      shadowChar.root.position.set(-0.3, 0.14, -1.0);
+      shadowChar.root.rotation.order = "YXZ";
+      shadowChar.root.rotation.set(-Math.PI / 2, Math.PI, 0);
+      shadowChar.root.scale.set(1, 0.85, 0.28);
+      shadowChar.head.rotation.set(0, 0, 0);
+      cam.position.set(1.6, 6.8, 10.6); cam.lookAt(-0.3, 1.8, 0.8);
+    } else if (beatIdx === 5) {
+      poseChar(hero, 0.4, -2.2, 0.1, "nervous", { walk: gt * 4 });
+      poseChar(cop, -2.6, -0.5, 0.9, "nervous", { bow: 0.95 });
+      shadowChar.root.visible = false;
+      cam.position.set(1.6, 4.8, 9.6); cam.lookAt(-0.6, 2.8, -1.2);
+    } else if (beatIdx === 6) {
+      poseChar(cop, -1.8, 0.5, 0.35, "shocked", { talk: true, armR: -1.6 });
+      radio.visible = true;
+      poseChar(hero, 1.8, -3.0, -0.5, "shocked");
+      shadowChar.root.visible = false;
+      cam.position.set(-1.2, 4.5, 7.6); cam.lookAt(-1.4, 3.8, 0.2);
+    } else {
+      poseChar(hero, -1.3, 2.6, Math.PI * 0.9, "shocked");
+      shadowChar.root.visible = true;
+      glowingEyes.visible = true;
+      shadowChar.head.rotation.set(0, 0, 0);
+      poseChar(shadowChar, 0.6, -6.5, 0, "neutral", { armR: -2.2 });
+      poseChar(cop, -3.6, 0.5, 0.6, "nervous");
+      cam.position.set(1.4, 4.5, 9.6); cam.lookAt(-0.2, 2.4, -3.0);
+    }
+  };
+}
+
+function buildPriceTag(scene: THREE.Scene, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  const g = new THREE.Group();
+  scene.add(g);
+  const floor = box(g, 90, 0.4, 90, "#cbd5e1", 0, -0.2, 0, false);
+  const road = box(g, 14, 0.44, 90, "#64748b", 0, -0.18, 0, false);
+
+  const bL = makeBuilding(g, -13, -8, 8, 9, 7, "#fef08a", "#ca8a04", 0.12);
+  const bR = makeBuilding(g, 13, -8, 8, 9, 7, "#bfdbfe", "#2563eb", -0.12);
+  const defectiveHouse = makeBuilding(g, 11, -1, 7, 7, 6, "#94a3b8", "#334155", -0.35, "DEFECTIVE");
+  const ledger = makeBoardSign(g, "AUCTION LEDGER\nPAID IN FULL", "#fef3c7", INK, 4.2, 2.4, 0, 3.4, -2.0, 0);
+  const phone = makeBoardSign(g, "BUYER:\nSECTOR-0\nSPARE PARTS", "#0f172a", "#f87171", 3.4, 5.2, 1.8, 3.8, 2.2, -0.25);
+
+  const hero = new Char({ skin: "#f5c9a6", shirt: "#38bdf8", pants: "#1e293b", hair: "#2b1d14", hat: "#fff", hairStyle: "messy" }, 0);
+  const vip = new Char({ skin: "#edc09c", shirt: "#facc15", pants: "#1e293b", hair: "#1e293b", hat: "#facc15", sash: "#ef4444", hairStyle: "short" }, 0);
+  const lowNpc = new Char({ skin: "#f4cba8", shirt: "#64748b", pants: "#334155", hair: "#475569", hat: "#fff", hairStyle: "short" }, 0);
+  const suitNpc = new Char({ skin: "#eac09a", shirt: "#1e293b", pants: "#0f172a", hair: "#0f172a", hat: "#fff", hairStyle: "short" }, 0);
+  [hero, vip, lowNpc, suitNpc].forEach((c) => g.add(c.root));
+
+  const tagSold = makePillSprite("SOLD", "#ef4444", "#ffffff", 2.8, 1.2);
+  const tagDeliv = makePillSprite("DELIVERING...", "#dc2626", "#ffffff", 4.8, 1.35);
+  const tag9m = makePillSprite("9,500,000", "#facc15", INK, 3.2, 1.15);
+  const tag450 = makePillSprite("450", "#94a3b8", INK, 2.0, 1.1);
+  const tag0 = makePillSprite("0", "#ef4444", "#ffffff", 1.6, 1.1);
+  const laserGate = new THREE.Mesh(new THREE.BoxGeometry(8, 0.25, 0.25), new THREE.MeshBasicMaterial({ color: "#ef4444" }));
+  laserGate.position.set(2.5, 2.6, -1.5);
+  const headlights = new THREE.Mesh(new THREE.ConeGeometry(4.2, 16, 16, 1, true), new THREE.MeshBasicMaterial({ color: "#fef08a", transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+  headlights.rotation.z = Math.PI / 2;
+  headlights.position.set(-4, 3.2, 0);
+  g.add(tagSold, tagDeliv, tag9m, tag450, tag0, laserGate, headlights);
+
+  return (beatIdx: number, lt: number, gt: number, cam: THREE.PerspectiveCamera) => {
+    const dark = beatIdx >= 4 && beatIdx !== 5;
+    const isEnd = beatIdx >= 6;
+    setLights(
+      scene, hemi, sun,
+      isEnd ? "#070912" : beatIdx === 4 ? "#141824" : "#7ec8f8",
+      isEnd ? "#334155" : "#e0f2fe",
+      "#1e293b",
+      isEnd ? 0.45 : 0.95,
+      isEnd ? "#93c5fd" : "#fffbeb",
+      isEnd ? 0.65 : 1.5
+    );
+    (floor.material as THREE.MeshToonMaterial).color.set(isEnd ? "#1e293b" : "#cbd5e1");
+    (road.material as THREE.MeshToonMaterial).color.set(isEnd ? "#0f172a" : "#64748b");
+    bL.visible = beatIdx <= 5; bR.visible = beatIdx <= 5;
+    defectiveHouse.visible = beatIdx === 2;
+    ledger.visible = beatIdx === 5;
+    phone.visible = beatIdx === 6;
+    laserGate.visible = beatIdx === 1;
+    headlights.visible = beatIdx === 7;
+    [tagSold, tagDeliv, tag9m, tag450, tag0].forEach((s) => (s.visible = false));
+    [hero, vip, lowNpc, suitNpc].forEach((c) => (c.root.visible = true));
+
+    if (beatIdx === 0) {
+      poseChar(hero, 0, 2.2, 0.05, "neutral", { talk: true });
+      poseChar(vip, -2.7, -1.0, 0.3, "smug");
+      poseChar(lowNpc, 2.7, -1.6, -0.3, "worried");
+      poseChar(suitNpc, -1.4, -5.0, 0.2, "neutral");
+      tagSold.visible = true; tagSold.position.set(0, 6.2, 2.2);
+      tag9m.visible = true; tag9m.position.set(-2.2, 6.1, -1.0);
+      tag450.visible = true; tag450.position.set(2.7, 6.1, -1.6);
+      cam.position.set(0, 5.4, 12.2); cam.lookAt(0, 3.4, -0.5);
+    } else if (beatIdx === 1) {
+      poseChar(vip, -2.4, 0.5, 0.2, "proud", { walk: gt * 3 });
+      poseChar(lowNpc, 2.1, 0.8, -0.2, "worried");
+      poseChar(suitNpc, 3.2, -2.2, -0.4, "suspicious");
+      poseChar(hero, -3.4, -4.5, 0.4, "neutral");
+      tag9m.visible = true; tag9m.position.set(-2.4, 6.1, 0.5);
+      tag450.visible = true; tag450.position.set(2.1, 6.1, 0.8);
+      cam.position.set(0, 5.4, 11.8); cam.lookAt(0, 3.3, -0.5);
+    } else if (beatIdx === 2) {
+      poseChar(lowNpc, 1.2, 1.2, 0.2, "shocked", { kneel: true });
+      poseChar(hero, -2.4, 1.6, 0.5, "shocked");
+      vip.root.visible = false; suitNpc.root.visible = false;
+      tag0.visible = true; tag0.position.set(1.2, 5.2, 1.2);
+      tagSold.visible = true; tagSold.position.set(-2.4, 6.1, 1.6);
+      cam.position.set(0.4, 5.0, 11.2); cam.lookAt(2.2, 3.2, 0.2);
+    } else if (beatIdx === 3) {
+      poseChar(hero, 0, 2.0, 0.05, "worried");
+      poseChar(vip, -2.8, -0.6, 0.6, "suspicious");
+      poseChar(lowNpc, 2.8, -0.6, -0.6, "shocked");
+      poseChar(suitNpc, 0, -4.2, 0, "nervous");
+      tagSold.visible = true; tagSold.position.set(0, 6.1, 2.0);
+      tag9m.visible = true; tag9m.position.set(-2.8, 6.1, -0.6);
+      tag450.visible = true; tag450.position.set(2.8, 6.1, -0.6);
+      cam.position.set(0, 4.8, 10.6); cam.lookAt(0, 3.6, 0.8);
+    } else if (beatIdx === 4) {
+      poseChar(hero, -1.8, 2.5, 0.2, "suspicious", { walk: gt * 2, bow: 0.2 });
+      poseChar(suitNpc, 1.2, -3.5, 0.1, "neutral", { walk: gt * 2 });
+      vip.root.visible = false; lowNpc.root.visible = false;
+      tagSold.visible = true; tagSold.position.set(-1.8, 6.1, 2.5);
+      cam.position.set(-3.8, 4.6, 9.8); cam.lookAt(-0.4, 3.0, -1.0);
+    } else if (beatIdx === 5) {
+      poseChar(hero, 0, 1.5, 0.1, "grin", { armR: -1.3 });
+      vip.root.visible = false; lowNpc.root.visible = false; suitNpc.root.visible = false;
+      tagSold.visible = true; tagSold.position.set(0, 6.2, 1.5);
+      cam.position.set(0, 4.6, 9.6); cam.lookAt(0, 3.6, 0.5);
+    } else if (beatIdx === 6) {
+      poseChar(hero, -1.5, 1.6, 0.35, "shocked");
+      vip.root.visible = false; lowNpc.root.visible = false; suitNpc.root.visible = false;
+      tagSold.visible = true; tagSold.position.set(-1.5, 6.1, 1.6);
+      cam.position.set(0.2, 4.4, 9.4); cam.lookAt(0.2, 3.6, 1.8);
+    } else {
+      poseChar(hero, 0, 1.8, 0.05, "shocked", { armL: -1.4, armR: -1.4 });
+      vip.root.visible = false; lowNpc.root.visible = false; suitNpc.root.visible = false;
+      tagDeliv.visible = true; tagDeliv.position.set(0, 6.2, 1.8);
+      cam.position.set(0.3, 4.6, 9.8); cam.lookAt(0, 3.8, 1.6);
+    }
+  };
+}
+
+function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+export function createStudioDirector(slug: string, story: StoryData, timing: TimingData, scene: THREE.Scene): StudioDirector {
+  const hemi = new THREE.HemisphereLight("#ffffff", "#334155", 0.9);
+  const sun = new THREE.DirectionalLight("#fff7ed", 1.4);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 90;
+  const d = 24;
+  sun.shadow.camera.left = -d;
+  sun.shadow.camera.right = d;
+  sun.shadow.camera.top = d;
+  sun.shadow.camera.bottom = -d;
+  scene.add(hemi, sun);
+
+  const updaters: Record<string, ReturnType<typeof buildCountdownWords>> = {
+    "town-countdown-words": buildCountdownWords,
+    "town-never-look-up": buildNeverLookUp,
+    "town-smile-meter": buildSmileMeter,
+    "town-shadow-delay": buildShadowDelay,
+    "town-price-tag": buildPriceTag,
+  };
+  const runWorld = (updaters[slug] || buildCountdownWords)(scene, hemi, sun);
+
+  const lines = timing.lines || [];
+  function findBeat(t: number) {
+    for (let i = 0; i < lines.length; i++) {
+      const next = lines[i + 1];
+      if (t < (next ? next.start : timing.duration + 10)) {
+        return { idx: i, line: lines[i], beat: story.beats[i] };
+      }
+    }
+    const last = Math.max(0, lines.length - 1);
+    return { idx: last, line: lines[last], beat: story.beats[last] };
+  }
+
+  return {
+    update(t: number, camera: THREE.PerspectiveCamera) {
+      const { idx, line } = findBeat(t);
+      const lt = line ? Math.max(0, t - line.start) : 0;
+      runWorld(idx, lt, t, camera);
+    },
+    overlay(ctx: CanvasRenderingContext2D, t: number, W: number, H: number) {
+      const { idx, line, beat } = findBeat(t);
+      if (!beat) return;
+
+      // Top-safe beat sticker pill
+      const stickerText = beat.sticker || `BEAT ${idx + 1}`;
+      ctx.save();
+      ctx.font = `700 34px "Kanit", "DejaVu Sans", sans-serif`;
+      const tw = ctx.measureText(stickerText).width;
+      const pw = tw + 48;
+      const ph = 56;
+      const px = (W - pw) / 2;
+      const py = H * 0.075;
+      ctx.fillStyle = INK;
+      drawRoundedRect(ctx, px + 6, py + 7, pw, ph, 22);
+      ctx.fill();
+      ctx.fillStyle = "#ffd21f";
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 6;
+      drawRoundedRect(ctx, px, py, pw, ph, 22);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = INK;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(stickerText, W / 2, py + ph / 2 + 2);
+      ctx.restore();
+
+      // Shorts-safe Thai Kanit captions (chunked around active word)
+      const words = line?.words || [];
+      if (!words.length) return;
+      const activeIdx = Math.max(
+        0,
+        words.findIndex((w, k) => t >= w.start && (k === words.length - 1 || t < words[k + 1].start))
+      );
+      const winStart = Math.max(0, Math.min(words.length - 3, activeIdx - 1));
+      const chunk = words.slice(winStart, winStart + 3);
+
+      ctx.save();
+      const fontSize = 58;
+      ctx.font = `700 ${fontSize}px "Kanit", "DejaVu Sans", sans-serif`;
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.lineJoin = "round";
+
+      // Wrap chunk into lines <= 880px
+      const maxW = 880;
+      const spaceW = 16;
+      const rows: { word: string; active: boolean }[][] = [[]];
+      let rowW = 0;
+      for (const w of chunk) {
+        const ww = ctx.measureText(w.word).width;
+        const isAct = t >= w.start && t <= w.end + 0.15;
+        if (rows[rows.length - 1].length > 0 && rowW + spaceW + ww > maxW) {
+          rows.push([{ word: w.word, active: isAct }]);
+          rowW = ww;
+        } else {
+          rows[rows.length - 1].push({ word: w.word, active: isAct });
+          rowW += (rows[rows.length - 1].length > 1 ? spaceW : 0) + ww;
+        }
+      }
+
+      const baseY = H * 0.76 - ((rows.length - 1) * 76) / 2;
+      rows.forEach((row, rIdx) => {
+        const widths = row.map((it) => ctx.measureText(it.word).width);
+        const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, row.length - 1);
+        let x = (W - totalW) / 2;
+        const y = baseY + rIdx * 78;
+        row.forEach((it, cIdx) => {
+          ctx.lineWidth = 14;
+          ctx.strokeStyle = INK;
+          ctx.strokeText(it.word, x, y);
+          ctx.fillStyle = it.active ? "#ffe600" : "#ffffff";
+          ctx.fillText(it.word, x, y);
+          x += widths[cIdx] + spaceW;
+        });
+      });
+      ctx.restore();
+    },
+  };
+}

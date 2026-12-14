@@ -1,0 +1,48 @@
+# CLI_STATUS — Roblox Story Studio (Termux CLI)
+Updated: 2026-12-14 23:55 ICT
+Platform Profile: termux (arm64, Chromium + llvmpipe WebGL)
+Current Phase: Phase 3 Complete — WAITING FOR USER APPROVAL (HTML-Preview-First Gate)
+Full MP4 Render: PAUSED (strictly gated until user inspects preview.html and approves)
+
+========================================================================
+PULLED & PROCESSED STORIES (5 / 5 READY FOR PREVIEW)
+========================================================================
+
+1. town-countdown-words
+   - Title: เมืองโควตาคำพูด 10 คำ (Countdown Words)
+   - Directive: roblox-story-studio + roblox-reels | Voice: th-TH-NiwatNeural
+   - Audio: stories/town-countdown-words/voice/voice.mp3 (64.015s, 8 beats)
+   - Previews: 8 keyframe stills (b01.jpg - b08.jpg) + stories/town-countdown-words/preview.html
+
+2. town-never-look-up
+   - Title: เมืองห้ามเงยหน้ามองฟ้าหลัง 6 โมงเย็น (Never Look Up)
+   - Directive: roblox-story-studio + roblox-reels | Voice: th-TH-PremwadeeNeural
+   - Audio: stories/town-never-look-up/voice/voice.mp3 (55.372s, 8 beats)
+   - Note: Restored Beat 1 cropped table prefix ("ในเมืองนี้ กฎเหล็กมีข้อเดียว ...")
+   - Previews: 8 keyframe stills (b01.jpg - b08.jpg) + stories/town-never-look-up/preview.html
+
+3. town-smile-meter
+   - Title: เมืองสแกนรอยยิ้ม (Smile Meter)
+   - Directive: roblox-story-studio + roblox-reels | Voice: th-TH-NiwatNeural
+   - Audio: stories/town-smile-meter/voice/voice.mp3 (67.597s, 8 beats)
+   - Previews: 8 keyframe stills (b01.jpg - b08.jpg) + stories/town-smile-meter/preview.html
+
+4. town-shadow-delay
+   - Title: ด่านตรวจเงา 3D (Shadow Delay)
+   - Directive: roblox-story-studio + roblox-shorts (3D Shadows) | Voice: th-TH-PremwadeeNeural
+   - Audio: stories/town-shadow-delay/voice/voice.mp3 (57.079s, 8 beats)
+   - Note: Restored Beat 1 cropped table prefix ("ในเมืองนี้ ตำรวจไม่เคยขอดูบัตรประชาชน...")
+   - Previews: 8 keyframe stills (b01.jpg - b08.jpg) + stories/town-shadow-delay/preview.html
+
+5. town-price-tag
+   - Title: เมืองป้ายราคาบนหัว SOLD (Price Tag)
+   - Directive: roblox-story-studio + roblox-reels | Voice: th-TH-NiwatNeural
+   - Audio: stories/town-price-tag/voice/voice.mp3 (63.751s, 8 beats)
+   - Note: Restored Beat 1 cropped table prefix ("ในเมืองนี้ ทุกคนเกิดมาพร้อมป้ายราคาลอยอยู่บนหัว...")
+   - Previews: 8 keyframe stills (b01.jpg - b08.jpg) + stories/town-price-tag/preview.html
+
+========================================================================
+NEXT STEP
+========================================================================
+- Preview Hub: stories/index.html
+- Waiting for user to open and approve the 5 HTML previews before Phase 4 full 9:16 MP4 rendering.

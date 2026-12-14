@@ -74,3 +74,18 @@ node engines/roblox-reels/render.mjs --frames 1200 --fps 30 --audio stories/<slu
 ```
 
 > ไฟล์ `.gitignore` ตั้งไว้ไม่ให้ `node_modules/`, `out/frames/`, และ `.mp4` หลุดขึ้น GitHub เพื่อความเร็วและเบาในการซิงก์ข้ามเครื่องครับ
+
+---
+
+## 4. ระบบ Gemini Bridge (รับ-ส่งบทผ่าน Google Drive ด้วย `rclone`)
+
+ใช้สำหรับเชื่อมต่อรับ-ส่งไฟล์ระหว่าง Termux CLI กับ Gemini ผ่าน Google Drive (`gdrive`):
+
+- `bridge/inbox/` — รับไฟล์บท `SCRIPT_*` จาก Google Drive (แปลง Google Doc เป็น `.txt` อัตโนมัติ)
+- `bridge/outbox/` — ส่งไฟล์สกิล (`CLI_SKILLS.txt`) และรายงานสถานะ (`CLI_STATUS.txt`) ขึ้น `gdrive:AI_BRIDGE`
+- `./bridge/pull.sh` — ดึงบทใหม่จาก `gdrive:` ลง `bridge/inbox/`
+- `./bridge/push.sh` — ส่งไฟล์จาก `bridge/outbox/` ขึ้น `gdrive:AI_BRIDGE`
+
+### กฎการทำงานของ Agent
+1. เมื่อสั่ง **"ดึงงานจาก Gemini"** ให้รัน `./bridge/pull.sh` อ่านไฟล์ล่าสุดใน `bridge/inbox/` และทำตาม `CLI Directive` ในบท (เลือกใช้สกิลแอนิเมชันที่เหมาะสมเอง) แล้วทำงานต่อ
+2. เมื่อทำงานเสร็จหรือต้องการแจ้งข้อมูลกลับให้ Gemini ให้เขียนสรุปลง `bridge/outbox/CLI_STATUS.txt` แล้วรัน `./bridge/push.sh`

@@ -9,3 +9,6 @@ Always follow these workspace conventions on both **PC Antigravity IDE** and **A
 5. **Keep Git Clean & Lightweight:**
    - **Commit:** `story.json`, custom scene code, `voice/voice.mp3`, `voice/timing.json`, `stills/*.jpg`, `preview.html`, scripts, and docs.
    - **Never commit:** `node_modules/`, `**/out/`, raw frame JPG dumps, `bundle.js`, or `.mp4` video renders.
+6. **Gemini Bridge (Google Drive via `rclone`):**
+   - เมื่อผู้ใช้สั่ง **"ดึงงานจาก Gemini"** ให้รัน `./bridge/pull.sh` อ่านไฟล์ล่าสุดใน `bridge/inbox/` แล้วทำตาม `CLI Directive` ในบท (เลือกสกิลแอนิเมชันที่เหมาะสมจากที่มีในเครื่องและทำงานต่อตามขั้นตอนของสตูดิโอ)
+   - เมื่อทำงานเสร็จหรือต้องการแจ้งข้อมูล/สถานะกลับให้ Gemini ให้เขียนสรุปลง `bridge/outbox/CLI_STATUS.txt` แล้วรัน `./bridge/push.sh`
