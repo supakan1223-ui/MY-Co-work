@@ -19,12 +19,13 @@ A single cross-platform pipeline fusing viral rule-story directing, Thai TTS + S
    node scripts/gen-thai-voice.mjs --story stories/<slug>/story.json --voice th-TH-NiwatNeural --rate +10% --tempo 1.0
    ```
 
-3. **Phase 3 — Direct Render (or Optional HTML Preview)**
+3. **Phase 3 — 3D Scene Choreography & Direct Render (or Optional HTML Preview)**
+   Read [references/3d-camera-and-rig-qa.md](references/3d-camera-and-rig-qa.md) before authoring camera angles, character poses, or held props so 9:16 vertical FOV (`52°–56°`), grounded legs/stairs/sitting poses, and HUD safe zones are right on the first render.
    Skip `preview.html` and keyframe-still approval gates by default unless the user explicitly asks for a preview.
    - Build the animated 3D scene (`npm run build:reels` if using #3) and proceed straight to rendering (or commit & `git push` lightweight assets so the user can render directly on PC).
 
 4. **Phase 4 — Cross-Platform Render & Visual QA**
-   Read [references/cross-platform-render.md](references/cross-platform-render.md). Detect the active machine (`pc` vs `termux`) and run the selected engine's renderer with per-frame resumable saves, then verify output duration, resolution, and frame content via `ffprobe` + contact sheet inspection before reporting completion.
+   Read [references/cross-platform-render.md](references/cross-platform-render.md). Detect the active machine (`pc` vs `termux`) and run the selected engine's renderer with per-frame resumable saves, then verify output duration, resolution, and frame content via `ffprobe` + contact sheet inspection (`references/3d-camera-and-rig-qa.md`) before reporting completion.
 
 ## Engine Selection Guide
 
