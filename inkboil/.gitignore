@@ -1,0 +1,9 @@
+# Large generated video, cloud bundles & local bridge cache
+shows/*/out/*.mp4
+shows/*/out/frames/
+shows/*/out/cloud/
+shows/*/audio/cache/
+shows/*/audio/*.wav
+bridge/
+.DS_Store
+node_modules/

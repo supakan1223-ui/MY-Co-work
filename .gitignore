@@ -1,11 +1,26 @@
 node_modules/
 **/node_modules/
-**/out/
-**/*.part
-**/*.log
-**/voice/cache/
-engines/roblox-reels/bundle.js
-**/*.mp4
-**/*.mov
 .DS_Store
 Thumbs.db
+**/*.part
+**/*.log
+**/*.mp4
+**/*.mov
+
+# Roblox Story Studio build artifacts
+roblox/**/out/
+roblox/**/voice/cache/
+roblox/engines/roblox-reels/bundle.js
+
+# Inkboil Studio heavy/temp artifacts (keep out/snapshots/ tracked for PC approval!)
+inkboil/shows/*/out/*.mp4
+inkboil/shows/*/out/frames/
+inkboil/shows/*/out/cloud/
+inkboil/shows/*/audio/cache/
+inkboil/shows/*/audio/*.wav
+inkboil/bridge/
+# Exclude early scratch look-test drafts from git
+inkboil/shows/cuphead-test/
+inkboil/shows/gojo-25d-cuphead/
+inkboil/shows/gojo-webgl3d/
+inkboil/shows/remix-look-test/

@@ -1,0 +1,982 @@
+{
+  "cat-option-b-base": {
+    "title": "Cat",
+    "class": "animal",
+    "kit": null,
+    "size_m": {
+      "x": 0.12,
+      "y": 0.33,
+      "z": 0.46
+    },
+    "rigged_parts": {
+      "Spine": {
+        "axis": "x",
+        "range": [
+          -10,
+          10
+        ]
+      },
+      "Chest": {
+        "axis": "x",
+        "range": [
+          -8,
+          8
+        ]
+      },
+      "Neck": {
+        "axis": "y",
+        "range": [
+          -25,
+          25
+        ]
+      },
+      "Head": {
+        "axis": "x",
+        "range": [
+          -20,
+          18
+        ]
+      },
+      "Jaw": {
+        "axis": "x",
+        "range": [
+          0,
+          22
+        ]
+      },
+      "Tail": {
+        "axis": "x",
+        "range": [
+          -25,
+          40
+        ]
+      },
+      "TailTip": {
+        "axis": "x",
+        "range": [
+          -30,
+          35
+        ]
+      },
+      "LeftEar": {
+        "axis": "x",
+        "range": [
+          -30,
+          15
+        ]
+      },
+      "LeftFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "LeftFrontElbow": {
+        "axis": "x",
+        "range": [
+          -55,
+          10
+        ]
+      },
+      "LeftFrontLeg": {
+        "axis": "x",
+        "range": [
+          -10,
+          65
+        ]
+      },
+      "LeftFrontFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "LeftHindUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "LeftHindLeg": {
+        "axis": "x",
+        "range": [
+          -15,
+          50
+        ]
+      },
+      "LeftHindHock": {
+        "axis": "x",
+        "range": [
+          -50,
+          15
+        ]
+      },
+      "LeftHindFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "RightEar": {
+        "axis": "x",
+        "range": [
+          -30,
+          15
+        ]
+      },
+      "RightFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "RightFrontElbow": {
+        "axis": "x",
+        "range": [
+          -55,
+          10
+        ]
+      },
+      "RightFrontLeg": {
+        "axis": "x",
+        "range": [
+          -10,
+          65
+        ]
+      },
+      "RightFrontFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "RightHindUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "RightHindLeg": {
+        "axis": "x",
+        "range": [
+          -15,
+          50
+        ]
+      },
+      "RightHindHock": {
+        "axis": "x",
+        "range": [
+          -50,
+          15
+        ]
+      },
+      "RightHindFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      }
+    },
+    "description": "Low-poly cat with editable proportions and authored animations. Animals v2. Real-world scale at 0.12 x 0.33 x 0.46 m, 3,176 triangles on one material.",
+    "bytes": 1536956
+  },
+  "lounging-cat-a35803": {
+    "title": "Lounging Cat",
+    "class": "animal",
+    "kit": "mediterranean-island-village-4ac936",
+    "size_m": {
+      "x": 0.17,
+      "y": 0.33,
+      "z": 0.55
+    },
+    "rigged_parts": {
+      "Spine": {
+        "axis": "x",
+        "range": [
+          -10,
+          10
+        ]
+      },
+      "Chest": {
+        "axis": "x",
+        "range": [
+          -8,
+          8
+        ]
+      },
+      "Neck": {
+        "axis": "y",
+        "range": [
+          -25,
+          25
+        ]
+      },
+      "Head": {
+        "axis": "x",
+        "range": [
+          -20,
+          18
+        ]
+      },
+      "Jaw": {
+        "axis": "x",
+        "range": [
+          0,
+          22
+        ]
+      },
+      "Tail": {
+        "axis": "x",
+        "range": [
+          -25,
+          40
+        ]
+      },
+      "TailTip": {
+        "axis": "x",
+        "range": [
+          -30,
+          35
+        ]
+      },
+      "LeftEar": {
+        "axis": "x",
+        "range": [
+          -30,
+          15
+        ]
+      },
+      "LeftFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "LeftFrontElbow": {
+        "axis": "x",
+        "range": [
+          -55,
+          10
+        ]
+      },
+      "LeftFrontLeg": {
+        "axis": "x",
+        "range": [
+          -10,
+          65
+        ]
+      },
+      "LeftFrontFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "LeftHindUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "LeftHindLeg": {
+        "axis": "x",
+        "range": [
+          -15,
+          50
+        ]
+      },
+      "LeftHindHock": {
+        "axis": "x",
+        "range": [
+          -50,
+          15
+        ]
+      },
+      "LeftHindFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "RightEar": {
+        "axis": "x",
+        "range": [
+          -30,
+          15
+        ]
+      },
+      "RightFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "RightFrontElbow": {
+        "axis": "x",
+        "range": [
+          -55,
+          10
+        ]
+      },
+      "RightFrontLeg": {
+        "axis": "x",
+        "range": [
+          -10,
+          65
+        ]
+      },
+      "RightFrontFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      },
+      "RightHindUpLeg": {
+        "axis": "x",
+        "range": [
+          -35,
+          35
+        ]
+      },
+      "RightHindLeg": {
+        "axis": "x",
+        "range": [
+          -15,
+          50
+        ]
+      },
+      "RightHindHock": {
+        "axis": "x",
+        "range": [
+          -50,
+          15
+        ]
+      },
+      "RightHindFoot": {
+        "axis": "x",
+        "range": [
+          -20,
+          35
+        ]
+      }
+    },
+    "description": "A lean island street cat, white with tabby patches, lounging stretched out along a wall top with its tail hanging over the edge; animal engine, cat base with the lounging pose as a clip.",
+    "bytes": 2795280
+  },
+  "dog-base": {
+    "title": "Dog",
+    "class": "animal",
+    "kit": null,
+    "size_m": {
+      "x": 0.33,
+      "y": 0.79,
+      "z": 1.2
+    },
+    "rigged_parts": {
+      "Head": {
+        "axis": "y",
+        "range": [
+          0,
+          28
+        ]
+      },
+      "Neck": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "Jaw": {
+        "axis": "x",
+        "range": [
+          0,
+          12
+        ]
+      },
+      "LeftEar": {
+        "axis": "x",
+        "range": [
+          0,
+          -30
+        ]
+      },
+      "RightEar": {
+        "axis": "x",
+        "range": [
+          0,
+          -30
+        ]
+      },
+      "Tail": {
+        "axis": "y",
+        "range": [
+          0,
+          24
+        ]
+      },
+      "TailTip": {
+        "axis": "x",
+        "range": [
+          0,
+          16
+        ]
+      },
+      "LeftFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -28
+        ]
+      },
+      "LeftFrontElbow": {
+        "axis": "x",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "LeftFrontLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          18
+        ]
+      },
+      "LeftFrontFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "LeftHindUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -25
+        ]
+      },
+      "LeftHindLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "LeftHindHock": {
+        "axis": "x",
+        "range": [
+          0,
+          -25
+        ]
+      },
+      "LeftHindFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "RightFrontUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -28
+        ]
+      },
+      "RightFrontElbow": {
+        "axis": "x",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "RightFrontLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          18
+        ]
+      },
+      "RightFrontFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "RightHindUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -25
+        ]
+      },
+      "RightHindLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "RightHindHock": {
+        "axis": "x",
+        "range": [
+          0,
+          -25
+        ]
+      },
+      "RightHindFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      }
+    },
+    "description": "Collie-type farm dog about 0.9 m long and 0.55 m at the shoulder, slim chunky body in black-and-white patches with a white blaze, pricked ears, long muzzle and a plumed tail, rigged with head, ear, leg and tail groups for a gentle idle pant and tail wag.",
+    "bytes": 1386132
+  },
+  "leading-man-d3366a": {
+    "title": "Leading Man, 1930s Costume",
+    "class": "animal",
+    "kit": "hollywood-golden-age-backlot-5cd700",
+    "size_m": {
+      "x": 1.72,
+      "y": 1.79,
+      "z": 0.4
+    },
+    "rigged_parts": {
+      "Head": {
+        "axis": "y",
+        "range": [
+          0,
+          35
+        ]
+      },
+      "Neck": {
+        "axis": "x",
+        "range": [
+          -30,
+          15
+        ]
+      },
+      "Spine1": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "Spine2": {
+        "axis": "y",
+        "range": [
+          0,
+          12
+        ]
+      },
+      "LeftArm": {
+        "axis": "z",
+        "range": [
+          0,
+          -70
+        ]
+      },
+      "RightArm": {
+        "axis": "z",
+        "range": [
+          0,
+          70
+        ]
+      },
+      "LeftForeArm": {
+        "axis": "y",
+        "range": [
+          0,
+          -90
+        ]
+      },
+      "RightForeArm": {
+        "axis": "y",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "LeftHand": {
+        "axis": "z",
+        "range": [
+          0,
+          -30
+        ]
+      },
+      "RightHand": {
+        "axis": "z",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "LeftUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -60
+        ]
+      },
+      "RightUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -60
+        ]
+      },
+      "LeftLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "RightLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "LeftFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          25
+        ]
+      },
+      "RightFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          25
+        ]
+      }
+    },
+    "description": "Adult man in his early thirties, short black hair slicked back, a thin pencil moustache, built in the Humans v3 lane as a leading man in a black tuxedo with a white shirt and black bow tie; existing clips only; knob film.",
+    "bytes": 1451932
+  },
+  "slim-knight-base": {
+    "title": "Silver-Crested Order Knight",
+    "class": "animal",
+    "kit": null,
+    "size_m": {
+      "x": 1.94,
+      "y": 2.09,
+      "z": 0.41
+    },
+    "rigged_parts": {
+      "Head": {
+        "axis": "y",
+        "range": [
+          0,
+          35
+        ]
+      },
+      "Neck": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "Spine1": {
+        "axis": "x",
+        "range": [
+          0,
+          15
+        ]
+      },
+      "Spine2": {
+        "axis": "y",
+        "range": [
+          0,
+          12
+        ]
+      },
+      "LeftArm": {
+        "axis": "z",
+        "range": [
+          0,
+          -70
+        ]
+      },
+      "RightArm": {
+        "axis": "z",
+        "range": [
+          0,
+          70
+        ]
+      },
+      "LeftForeArm": {
+        "axis": "y",
+        "range": [
+          0,
+          -90
+        ]
+      },
+      "RightForeArm": {
+        "axis": "y",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "LeftHand": {
+        "axis": "z",
+        "range": [
+          0,
+          -30
+        ]
+      },
+      "RightHand": {
+        "axis": "z",
+        "range": [
+          0,
+          30
+        ]
+      },
+      "LeftUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -60
+        ]
+      },
+      "RightUpLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          -60
+        ]
+      },
+      "LeftLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "RightLeg": {
+        "axis": "x",
+        "range": [
+          0,
+          90
+        ]
+      },
+      "LeftFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          25
+        ]
+      },
+      "RightFoot": {
+        "axis": "x",
+        "range": [
+          0,
+          25
+        ]
+      }
+    },
+    "description": "Tall rigid guard of the Order, 2.1m tall, a narrow body in dull silver plate with a long white surcoat, a closed helm with a vertical slit and a short gray crest, thin legs with greaves, tarnished silver and cream palette.",
+    "bytes": 2103264
+  },
+  "lounge-sofa-c34b3e": {
+    "title": "Lounge Sofa",
+    "class": "prop",
+    "kit": "university-959b66",
+    "size_m": {
+      "x": 2,
+      "y": 0.92,
+      "z": 1
+    },
+    "rigged_parts": {},
+    "description": "A comfortable lounge sofa. Real-world scale at 2 x 0.92 x 1 m, 566 triangles on one material.",
+    "bytes": 68244
+  },
+  "armchair-980c7c": {
+    "title": "Armchair",
+    "class": "ultra",
+    "kit": null,
+    "size_m": {
+      "x": 0.88,
+      "y": 0.9,
+      "z": 0.78
+    },
+    "rigged_parts": {},
+    "description": "A cozy upholstered armchair with plump cushions and arms. Real-world scale at 0.88 x 0.9 x 0.78 m, 276 triangles on one material.",
+    "bytes": 33084
+  },
+  "gilded-throne-chair-95cc12": {
+    "title": "Gilded Throne Chair",
+    "class": "prop",
+    "kit": "ancient-egypt-3a3a52",
+    "size_m": {
+      "x": 0.53,
+      "y": 1.05,
+      "z": 0.62
+    },
+    "rigged_parts": {},
+    "description": "A gilded Egyptian throne chair 0.55 x 0.65 m and 1.05 m tall: four lion legs on drum feet, carved lion heads at the front of the seat rails, arms as winged serpents.",
+    "bytes": 113216
+  },
+  "crown-a4a427": {
+    "title": "Crown",
+    "class": "prop",
+    "kit": "create-a-60-asset-7641fe",
+    "size_m": {
+      "x": 0.52,
+      "y": 0.35,
+      "z": 0.51
+    },
+    "rigged_parts": {},
+    "description": "Simple five-point gold crown 0.5m across with round ball tips, a band of three smooth cabochon gems and soft bevels, symbolic toy-like chunkiness unlike the store's detailed regalia crown.",
+    "bytes": 79320
+  },
+  "silver-cloche-platter-25dd3e": {
+    "title": "Silver Cloche Platter",
+    "class": "prop",
+    "kit": "casino-3dd029",
+    "size_m": {
+      "x": 0.53,
+      "y": 0.25,
+      "z": 0.42
+    },
+    "rigged_parts": {
+      "cloche": {
+        "axis": "y",
+        "range": [
+          0,
+          0.2
+        ],
+        "type": "slide"
+      }
+    },
+    "description": "Room-service dinner plate under a polished silver ( to) dome cloche about 0.3m across with a ring handle on top; a lid knob gives closed and lifted off to one side, and a dish knob gives a steak with fries, a lobster tail and an empty white plate.",
+    "bytes": 88804
+  },
+  "wool-rug-ab2bd1": {
+    "title": "Wool Rug",
+    "class": "prop",
+    "kit": "open-plan-b2ebd3",
+    "size_m": {
+      "x": 2,
+      "y": 0.02,
+      "z": 3.16
+    },
+    "rigged_parts": {},
+    "description": "2x3m flat wool rug, 0.02m thick with a slightly irregular soft-edged outline and a short fringe option, knob for plain, wide border and simple geometric accent pattern, plus a smaller 1x2m runner value.",
+    "bytes": 77844
+  },
+  "alcove-bookcase-83894d": {
+    "title": "Alcove Bookcase",
+    "class": "prop",
+    "kit": "open-plan-b2ebd3",
+    "size_m": {
+      "x": 1,
+      "y": 2.2,
+      "z": 0.67
+    },
+    "rigged_parts": {
+      "door-l": {
+        "axis": "y",
+        "range": [
+          0,
+          -88
+        ]
+      },
+      "door-r": {
+        "axis": "y",
+        "range": [
+          0,
+          -70
+        ]
+      }
+    },
+    "description": "Built-in painted alcove bookcase exactly 1m wide and 2.2m tall to fit flush between wall segments on the grid, distinct from the store's freestanding bookshelf by its full-height fitted carcass and scribed plaster-matched sides.",
+    "bytes": 62284
+  },
+  "flat-screen-television-97b1f3": {
+    "title": "Flat Screen Television",
+    "class": "prop",
+    "kit": "open-plan-b2ebd3",
+    "size_m": {
+      "x": 1.1,
+      "y": 0.82,
+      "z": 0.25
+    },
+    "rigged_parts": {},
+    "description": "1.1m wide flat screen television on a slim central foot, thin dark bezel with a matte grey screen face, knob for screen size and for a foot stand or a wall-mount bracket back.",
+    "bytes": 34080
+  },
+  "cat-food-bowl-584f56": {
+    "title": "Cat Food Bowl",
+    "class": "prop",
+    "kit": "create-a-60-asset-eef19e",
+    "size_m": {
+      "x": 0.16,
+      "y": 0.04,
+      "z": 0.16
+    },
+    "rigged_parts": {},
+    "description": "Shallow wide ceramic food bowl, 0.16 m across, a low whisker-friendly dish glazed white with a painted fish motif and terracotta rim; fill knob from empty to heaped with kibble pellets.",
+    "bytes": 63200
+  },
+  "street-oil-lamp-d246ea": {
+    "title": "Street Oil Lamp",
+    "class": "prop",
+    "kit": "frontier-town-a0085b",
+    "size_m": {
+      "x": 1,
+      "y": 3.2,
+      "z": 1
+    },
+    "rigged_parts": {
+      "door": {
+        "axis": "y",
+        "range": [
+          0,
+          -112
+        ]
+      }
+    },
+    "description": "The town's one street light and the kit's signature night emitter: a squared timber post 3.2 m tall planted flat on y=0 beside the boardwalk with a nailed climbing rung and two guy struts, carrying a four-sided sheet-iron lantern head with a peaked vented cap.",
+    "bytes": 55404
+  },
+  "scribe-s-writing-table-968322": {
+    "title": "Scribe's Writing Table",
+    "class": "prop",
+    "kit": "ancient-egypt-3a3a52",
+    "size_m": {
+      "x": 1,
+      "y": 0.43,
+      "z": 0.5
+    },
+    "rigged_parts": {},
+    "description": "A scribe's low writing table 1.0 x 0.5 m and 0.4 m tall in pale cedar, an unrolled papyrus sheet with faint unreadable glyph rows, a long wooden scribe's palette with two ink wells and reed brushes, a small water pot and a rolled scroll.",
+    "bytes": 104740
+  }
+}

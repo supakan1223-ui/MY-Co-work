@@ -1,14 +1,15 @@
-# Roblox Story Studio — Workspace Rules
+# MY-Co-work — Unified Workspace Rules
 
-Always follow these workspace conventions on both **PC Antigravity IDE** and **Android Termux (`agy` CLI)**:
+This monorepo holds two top-level animation studios on both **PC Antigravity IDE** and **Android Termux (`agy` CLI)**:
 
-1. **Use the Fused Skill:** Activate `roblox-story-studio` (`.agents/skills/roblox-story-studio/SKILL.md`) for all Roblox story scripting, voiceover, HTML preview, and rendering tasks.
-2. **Direct-to-Render Default:** Skip `preview.html` and keyframe-still approval gates unless the user explicitly asks for a preview. Go straight from script + Thai voice + animated 3D scene to rendering (or pushing to GitHub for PC rendering).
-3. **Articulate Thai Voice:** Always generate Thai voiceovers via `node scripts/gen-thai-voice.mjs` with `--rate +10% --tempo 1.0` (clear pronunciation; never stack speed multipliers via FFmpeg `atempo`). Keep Thai font `Kanit` (`assets/fonts/`) and Unicode token regexes intact.
-4. **Cross-Platform Rendering:** Always rely on `scripts/detect-platform.mjs` (`--profile auto`) so Termux uses `llvmpipe` safe flags and PC uses native hardware WebGL + multi-core speeds.
-5. **Keep Git Clean & Lightweight:**
-   - **Commit:** `story.json`, custom scene code, `voice/voice.mp3`, `voice/timing.json`, `stills/*.jpg`, `preview.html`, scripts, and docs.
-   - **Never commit:** `node_modules/`, `**/out/`, raw frame JPG dumps, `bundle.js`, or `.mp4` video renders.
-6. **Gemini Bridge (Google Drive via `rclone`):**
-   - เมื่อผู้ใช้สั่ง **"ดึงงานจาก Gemini"** ให้รัน `./bridge/pull.sh` อ่านไฟล์ล่าสุดใน `bridge/inbox/` แล้วทำตาม `CLI Directive` ในบท (เลือกสกิลแอนิเมชันที่เหมาะสมจากที่มีในเครื่องและทำงานต่อตามขั้นตอนของสตูดิโอ)
-   - เมื่อทำงานเสร็จหรือต้องการแจ้งข้อมูล/สถานะกลับให้ Gemini ให้เขียนสรุปลง `bridge/outbox/CLI_STATUS.txt` แล้วรัน `./bridge/push.sh`
+## 1. `roblox/` — Roblox Story Studio
+- Follow `roblox/AGENTS.md` and skill `roblox/.agents/skills/roblox-story-studio/SKILL.md`.
+- Keep heavy `roblox/**/out/`, `voice/cache/`, `bundle.js`, and `.mp4` files untracked.
+
+## 2. `inkboil/` — Inkboil Studio (`remix3d`)
+- Follow skill `inkboil/.agents/skills/inkboil-studio/SKILL.md`.
+- **Two Workflows Supported:**
+  - **Mobile / School (No-PC Cloud Bridge):** `gdrive:AI_BRIDGE/inkboil/` (`bridge pull` → `voice` → `sound` → `cloud-pack` → `bridge push` → Gemini pure-Python render → `bridge pull-renders` → `mux`).
+  - **PC Master (GitHub → Antigravity IDE):** `pc-prep <slug>` (separate snapshots in `out/snapshots/`) → approval → `pc-push <slug>` → on PC: `git pull && cd inkboil && node pipeline/cli.mjs pc-run` → distribute using `shows/<slug>/PUBLISH_METADATA.json`.
+- **Render Queue:** Approved PC jobs live in `inkboil/pc-queue/QUEUE.json` and `inkboil/shows/<slug>/PC_RENDER_JOB.json`.
+- **Keep Git Clean:** Never commit `node_modules/`, `*.mp4`, `*.wav`, `inkboil/shows/*/out/cloud/`, or `inkboil/bridge/`. Keep `inkboil/shows/*/out/snapshots/` tracked for preview approval.
