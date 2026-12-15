@@ -1,0 +1,9 @@
+# Credits & Licences — ตู้โทรศัพท์ที่โทรหาพรุ่งนี้ได้ (The Tomorrow Payphone)
+
+- **Three.js (r170)**: MIT License — https://threejs.org/
+- **Lemo-Opuscar Core Render & Helpers (`core/lib.js`, `core/render/*`)**: Lemo-Opuscar library (`github.com/lemomo-ai/lemo-opuscar`)
+- **Kanit Font (`Kanit-Bold.ttf`, `Kanit-Medium.ttf`)**: SIL Open Font License 1.1 (`fonts/OFL.txt`) — Cadson Demak
+- **Montserrat Font (`Montserrat-Bold.ttf`)**: SIL Open Font License 1.1 (`fonts/OFL.txt`) — Julieta Ulanovsky et al.
+- **Narration (Temporary TTS)**: Generated via `edge-tts` (`th-TH-NiwatNeural`), replaceable with user-supplied Google AI Studio WAVs via `node scripts/build_voice.mjs --audio <path>`.
+- **Score, Ambience & Foley (`mix.py`)**: 100% procedurally synthesized in Python stdlib (original composition, CC0).
+- **3D Assets & Textures (`textures.js`, `characters.js`, `sets.js`, `hud.js`)**: 100% procedurally generated in code (original work, no copyrighted logos or character skins).

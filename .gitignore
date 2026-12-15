@@ -24,3 +24,11 @@ inkboil/shows/cuphead-test/
 inkboil/shows/gojo-25d-cuphead/
 inkboil/shows/gojo-webgl3d/
 inkboil/shows/remix-look-test/
+
+# Lemo-Opuscar heavy/temp artifacts
+lemo-opuscar/**/out/*.mp4
+lemo-opuscar/**/out/*.wav
+lemo-opuscar/**/out/*.zip
+lemo-opuscar/**/out/_probe/
+lemo-opuscar/**/voice/*.wav
+lemo-opuscar/lib/.venv/
